@@ -30,7 +30,9 @@ Tidak ada developer yang boleh melakukan `git push` langsung ke `main` maupun `s
    ```bash
    git push -u origin feat/<nama-fitur>
    ```
-5. Pastikan check CI (`validate`) berstatus hijau. Pastikan CodeRabbit sudah mereview commit terbaru dengan hasil `Review completed`, bukan `Review skipped` atau `Review rate limited`. Jika CodeRabbit belum mereview, minta review dari reviewer manusia sebelum merge ke `staging`. Pastikan seluruh komentar review CodeRabbit sudah diselesaikan.
+5. Pastikan check CI (`validate`) berstatus hijau. Sebelum merge ke `staging`, penuhi salah satu syarat review berikut pada commit terbaru:
+   - Review otomatis CodeRabbit selesai dengan status `Review completed` (bukan `Review skipped` atau `Review rate limited`), dan seluruh komentar review CodeRabbit sudah diselesaikan.
+   - Sebagai pengganti syarat `Review completed` CodeRabbit apabila CodeRabbit belum mereview, dilewati (`Review skipped`), atau terkena batas kuota (`Review rate limited`): review dari reviewer manusia telah selesai dan seluruh komentarnya sudah diselesaikan.
 6. Setelah hasil di `staging` selesai diuji, buka Pull Request dari `staging` ke `main`. PR ke `main` wajib berasal dari `staging` dan wajib disetujui oleh reviewer.
 7. Merge ke `main` akan memicu build dan deployment otomatis ke lingkungan produksi.
 
