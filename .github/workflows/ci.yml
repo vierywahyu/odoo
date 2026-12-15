@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
 
 jobs:
   validate:
@@ -15,8 +15,22 @@ jobs:
       - name: Validate docker-compose.yml
         run: docker compose config --quiet
 
-      - name: Check Python syntax in custom_addons
-        run: python3 -m compileall -q custom_addons
+      - name: Check script syntax
+        run: bash -n scripts/custom-entrypoint.sh
+
+      - name: Check Python syntax in custom_addons and scripts
+        run: python3 -m compileall -q custom_addons scripts
 
       - name: Test Docker image build
         run: docker build --no-cache -t fjm-odoo:ci .
+
+  enforce-staging-to-main:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    steps:
+      - name: Ensure PR into main comes from staging
+        run: |
+          if [ "${{ github.head_ref }}" != "staging" ]; then
+            echo "Error: Pull Request ke branch main harus berasal dari branch staging (saat ini dari '${{ github.head_ref }}')."
+            exit 1
+          fi

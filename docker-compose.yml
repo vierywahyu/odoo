@@ -12,6 +12,9 @@ services:
       PORT: 5432
       USER: ${POSTGRES_USER:-odoo}
       PASSWORD: ${POSTGRES_PASSWORD:-odoo}
+      ODOO_DB: ${ODOO_DB:-odoo}
+      AUTO_SYNC_ADDONS: ${AUTO_SYNC_ADDONS:-true}
+      AUTO_SYNC_EXCLUDE: ${AUTO_SYNC_EXCLUDE:-}
     volumes:
       - odoo-web-data:/var/lib/odoo
     expose:
