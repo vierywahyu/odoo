@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 language: en-US
 reviews:
-  request_changes_workflow: true
+  request_changes_workflow: false
   auto_review:
     enabled: true
     drafts: false
