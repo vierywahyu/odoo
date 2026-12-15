@@ -10,10 +10,11 @@ Repository konfigurasi Docker, modul custom, dan alur CI/CD Odoo 20.
 - `docker-compose.yml`: stack layanan `odoo` dan `postgres:16-alpine` dengan volume persisten
 - `requirements.txt`: daftar paket Python tambahan jika dibutuhkan oleh modul di `custom_addons/`
 - `scripts/`: entrypoint auto-sync yang meng-install modul baru dan meng-upgrade modul yang berubah di `custom_addons/` saat container menyala
+- `.coderabbit.yaml`: konfigurasi review otomatis CodeRabbit untuk Pull Request ke branch `staging`
 
 ## Aturan Branch dan Alur Pengembangan
 
-Tidak ada developer yang boleh melakukan `git push` langsung ke `main` maupun `staging`. Semua perubahan harus melalui Pull Request dan telah disetujui oleh reviewer.
+Tidak ada developer yang boleh melakukan `git push` langsung ke `main` maupun `staging`. Perubahan ke `staging` direview otomatis oleh CodeRabbit, sedangkan promosi dari `staging` ke `main` wajib disetujui oleh reviewer.
 
 1. Pastikan branch `staging` lokal selalu terbaru:
    ```bash
@@ -29,7 +30,11 @@ Tidak ada developer yang boleh melakukan `git push` langsung ke `main` maupun `s
    ```bash
    git push -u origin feat/<nama-fitur>
    ```
-5. Pastikan seluruh check CI (`validate`) berstatus hijau dan tunggu review serta persetujuan dari reviewer sebelum merge ke `staging`.
+5. Pastikan check CI (`validate`) berstatus hijau. Sebelum merge ke `staging`, penuhi salah satu syarat review berikut pada commit terbaru:
+   - Review otomatis CodeRabbit selesai dengan status `Review completed` (bukan `Review skipped` atau `Review rate limited`).
+   - Sebagai pengganti syarat `Review completed` CodeRabbit apabila CodeRabbit belum mereview, dilewati (`Review skipped`), atau terkena batas kuota (`Review rate limited`): review dari reviewer manusia telah selesai.
+
+   Pastikan juga seluruh komentar review yang ada di Pull Request (baik dari CodeRabbit, termasuk dari commit sebelumnya, maupun dari reviewer manusia) sudah diselesaikan sebelum merge ke `staging`.
 6. Setelah hasil di `staging` selesai diuji, buka Pull Request dari `staging` ke `main`. PR ke `main` wajib berasal dari `staging` dan wajib disetujui oleh reviewer.
 7. Merge ke `main` akan memicu build dan deployment otomatis ke lingkungan produksi.
 
