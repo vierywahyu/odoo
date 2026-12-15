@@ -1,0 +1,14 @@
+id,name,model_id,group_id/id,operation,domain
+access_mn_mcp_shield_rule_auditor,mn.mcp.shield.rule auditor,mn.mcp.shield.rule,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_shield_rule_manager,mn.mcp.shield.rule manager,mn.mcp.shield.rule,mn_mcp_server.group_mcp_manager,crud,
+access_mn_mcp_shield_profile_auditor,mn.mcp.shield.profile auditor,mn.mcp.shield.profile,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_shield_profile_manager,mn.mcp.shield.profile manager,mn.mcp.shield.profile,mn_mcp_server.group_mcp_manager,crud,
+access_mn_mcp_shield_hit_auditor,mn.mcp.shield.hit auditor,mn.mcp.shield.hit,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_shield_hit_manager,mn.mcp.shield.hit manager,mn.mcp.shield.hit,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_shield_hit_company,mn.mcp.shield.hit: multi-company,mn.mcp.shield.hit,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_export_target_auditor,mn.mcp.export.target auditor,mn.mcp.export.target,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_export_target_manager,mn.mcp.export.target manager,mn.mcp.export.target,mn_mcp_server.group_mcp_manager,crud,
+access_mn_mcp_evidence_auditor,mn.mcp.evidence auditor,mn.mcp.evidence,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_evidence_manager,mn.mcp.evidence manager,mn.mcp.evidence,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_evidence_company,mn.mcp.evidence: multi-company,mn.mcp.evidence,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_evidence_auditor_gen,mn.mcp.evidence auditor generate,mn.mcp.evidence,mn_mcp_server.group_mcp_auditor,cru,

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L5 menus: every leaf carries its groups (menu security is per leaf). -->
+    <data>
+        <menuitem id="menu_mcp_usage_cockpit" name="Usage &amp; Cost" parent="menu_root"
+                  action="action_mcp_usage" sequence="6"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_usage" name="Usage" parent="menu_root" sequence="19"/>
+        <menuitem id="menu_mcp_usage_day" name="Daily usage" parent="menu_mcp_usage"
+                  action="action_mcp_usage_day" sequence="10"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_budget" name="Budgets" parent="menu_mcp_usage"
+                  action="action_mcp_budget" sequence="20"
+                  groups="group_mcp_approver,group_mcp_auditor,group_mcp_manager"/>
+        <menuitem id="menu_mcp_task" name="Tasks (beta)" parent="menu_mcp_usage"
+                  action="action_mcp_task" sequence="30"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_event_sub" name="Event subscriptions (beta)" parent="menu_mcp_usage"
+                  action="action_mcp_event_sub" sequence="40"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_event" name="Events (beta)" parent="menu_mcp_usage"
+                  action="action_mcp_event" sequence="50"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+    </data>
+</odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mn_mcp_server.Headline">
+        <h1 class="o_mcp_headline">
+            <t t-foreach="this.parts" t-as="p" t-key="p_index">
+                <span t-if="p.tone" t-att-class="'o_mcp_fig o_mcp_fig_' + p.tone" t-out="p.text"/>
+                <t t-else="" t-out="p.text"/>
+            </t>
+        </h1>
+    </t>
+    <t t-name="mn_mcp_server.Rail">
+        <section class="o_mcp_rail">
+            <t t-foreach="this.props.readings or []" t-as="r" t-key="r.key">
+                <div t-att-class="'o_mcp_reading o_mcp_tone_' + (r.tone or 'neutral')" t-att-data-reading="r.key">
+                    <span class="o_mcp_reading_value" t-out="r.value"/>
+                    <span class="o_mcp_reading_label" t-out="r.label"/>
+                </div>
+            </t>
+        </section>
+    </t>
+    <t t-name="mn_mcp_server.Ledger">
+        <section class="o_mcp_ledger">
+            <h2 class="o_mcp_section_title" t-out="this.props.title"/>
+            <div t-if="!(this.props.rows or []).length" class="o_mcp_muted o_mcp_ledger_empty" t-out="this.props.empty"/>
+            <table t-else="" class="o_mcp_ledger_table">
+                <thead>
+                    <tr>
+                        <t t-foreach="this.props.cols" t-as="c" t-key="c.key">
+                            <th t-att-class="c.num ? 'o_mcp_num' : ''" t-out="c.label"/>
+                        </t>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="this.props.rows" t-as="row" t-key="row_index">
+                        <tr t-att-class="(row.ok === false ? 'o_mcp_row_bad' : '') + (this.props.onRow ? ' o_mcp_row_link' : '')"
+                            t-on-click="() => this.onRow(row)">
+                            <t t-foreach="this.props.cols" t-as="c" t-key="c.key">
+                                <td t-att-class="c.num ? 'o_mcp_num' : ''">
+                                    <div t-if="c.bar" class="o_mcp_bar_cell">
+                                        <span class="o_mcp_bar" t-att-style="'width:' + (row.share || 0) + '%'"/>
+                                        <span class="o_mcp_bar_text" t-out="this.cell(row, c)"/>
+                                    </div>
+                                    <t t-else="" t-out="this.cell(row, c)"/>
+                                </td>
+                            </t>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </section>
+    </t>
+</templates>

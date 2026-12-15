@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+access_mn_mcp_bundle_user,mn.mcp.bundle user,mn.mcp.bundle,mn_mcp_server.group_mcp_user,r,
+access_mn_mcp_bundle_approver,mn.mcp.bundle approver,mn.mcp.bundle,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_bundle_auditor,mn.mcp.bundle auditor,mn.mcp.bundle,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_bundle_manager,mn.mcp.bundle manager,mn.mcp.bundle,mn_mcp_server.group_mcp_manager,crud,
+access_mn_mcp_skill_user,mn.mcp.skill user,mn.mcp.skill,mn_mcp_server.group_mcp_user,r,
+access_mn_mcp_skill_approver,mn.mcp.skill approver,mn.mcp.skill,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_skill_auditor,mn.mcp.skill auditor,mn.mcp.skill,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_skill_manager,mn.mcp.skill manager,mn.mcp.skill,mn_mcp_server.group_mcp_manager,crud,
+access_mn_mcp_connect_wizard_user,mn.mcp.connect.wizard user,mn.mcp.connect.wizard,mn_mcp_server.group_mcp_user,crud,
+access_mn_mcp_connect_wizard_approver,mn.mcp.connect.wizard approver,mn.mcp.connect.wizard,mn_mcp_server.group_mcp_approver,crud,
+access_mn_mcp_connect_wizard_manager,mn.mcp.connect.wizard manager,mn.mcp.connect.wizard,mn_mcp_server.group_mcp_manager,crud,

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The consent screen (design "Relay Ember", classes from static/src/frontend/frontend.scss). Plain and
+         specific: which system is asking, as whom it will act, and what it will be able to do. The form posts to
+         /mn_mcp/oauth/authorize (the controller passes `action`). -->
+    <template id="oauth_consent" name="MCP: authorise application">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <div class="o_mcp_consent">
+                <div class="o_mcp_consent_card">
+                    <div class="o_mcp_kicker">Authorise application</div>
+                    <h2 class="o_mcp_consent_title"><span t-field="client.name"/> wants to connect to Odoo</h2>
+                    <p class="o_mcp_consent_lead">
+                        It will act as <b t-field="user.name"/> (<span t-field="user.login"/>) and can only see and do
+                        what that account is already allowed to.
+                    </p>
+                    <div class="o_mcp_consent_box">
+                        <div class="o_mcp_consent_box_title">This will allow it to:</div>
+                        <ul>
+                            <li t-if="'odoo:read' in scope">Read records you can read</li>
+                            <li t-if="'odoo:write' in scope">Create and update records you can edit</li>
+                            <li t-if="'odoo:admin' in scope" class="o_mcp_bad">Delete records you can delete</li>
+                        </ul>
+                    </div>
+                    <div class="o_mcp_consent_client">Requested by <span t-field="client.client_id"/></div>
+                    <form method="post" t-att-action="action or '/mn_mcp/oauth/authorize'">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <t t-foreach="params.items()" t-as="param">
+                            <input type="hidden" t-att-name="param[0]" t-att-value="param[1]"/>
+                        </t>
+                        <button type="submit" name="decision" value="allow" class="o_mcp_btn o_mcp_btn_primary">Allow</button>
+                        <button type="submit" name="decision" value="deny" class="o_mcp_btn o_mcp_btn_quiet">Deny</button>
+                    </form>
+                </div>
+                <div class="o_mcp_consent_foot">
+                    You can revoke this at any time in Odoo under MCP Server › OAuth Clients.
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

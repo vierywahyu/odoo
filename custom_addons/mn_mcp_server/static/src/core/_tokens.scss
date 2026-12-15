@@ -1,0 +1,67 @@
+// mn_mcp_server design tokens: "Relay Ember" (the moaaznabil.com identity). Hex colours live in this file alone.
+// First in web.assets_backend and web.assets_frontend: every later mn_mcp_server stylesheet sees these variables.
+// Boards (Home, cockpits) are dark (ink); forms and lists stay on Odoo's light surface, scoped under .o_mcp_form /
+// .o_mcp_list. Charts read the custom properties (static/src/core/echarts.js).
+// Rules: ember for rules, chips, figures and the one call to action; the green ONLY for "healthy / chain OK".
+
+// ------------------------------------------------------------------ brand
+$o-mcp-ink: #0a0a0a;
+$o-mcp-paper: #f1ede6;
+$o-mcp-ember: #ff6a2b;
+$o-mcp-ember-deep: #c94a16;
+$o-mcp-healthy: #3fd08a;
+
+// ------------------------------------------------------------------ dark canvas
+$o-mcp-canvas: #0a0a0a;
+$o-mcp-surface: #141312;
+$o-mcp-raised: #1d1b19;
+$o-mcp-line: #2c2925;
+$o-mcp-text: #f1ede6;
+$o-mcp-muted: #9b9389;
+
+// ------------------------------------------------------------------ light (forms, portal)
+$o-mcp-light-surface: #fbf9f5;
+$o-mcp-light-line: #e2dbd0;
+$o-mcp-light-muted: #6b645b;
+
+// ------------------------------------------------------------------ states
+$o-mcp-warn: #f2b33d;
+$o-mcp-bad: #ff4d3d;
+$o-mcp-info: #6aa8ff;
+
+$o-mcp-radius: 14px;
+// RTL redefines --mcp-mono (cockpits.scss): a monospace font draws Arabic letters unjoined
+$o-mcp-mono: var(--mcp-mono, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace);
+$o-mcp-mono-rtl: "JetBrains Mono", "SFMono-Regular", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+
+@mixin o-mcp-vars-dark {
+    --mcp-canvas: #{$o-mcp-canvas};
+    --mcp-surface: #{$o-mcp-surface};
+    --mcp-raised: #{$o-mcp-raised};
+    --mcp-line: #{$o-mcp-line};
+    --mcp-text: #{$o-mcp-text};
+    --mcp-muted: #{$o-mcp-muted};
+    --mcp-ember: #{$o-mcp-ember};
+    --mcp-good: #{$o-mcp-healthy};
+    --mcp-warn: #{$o-mcp-warn};
+    --mcp-bad: #{$o-mcp-bad};
+    --mcp-info: #{$o-mcp-info};
+    --mcp-paper: #{$o-mcp-paper};
+}
+
+.o_mcp_shell {
+    @include o-mcp-vars-dark;
+}
+
+// light screens (forms, lists, portal) that still want the brand rule
+.o_mcp_form, .o_mcp_list, .o_mcp_portal, .o_mcp_consent {
+    --mcp-ember: #{$o-mcp-ember-deep};
+    --mcp-good: #{$o-mcp-healthy};
+    --mcp-bad: #{$o-mcp-bad};
+    --mcp-line: #{$o-mcp-light-line};
+    --mcp-muted: #{$o-mcp-light-muted};
+    --mcp-surface: #{$o-mcp-light-surface};
+    --mcp-ink: #{$o-mcp-ink};
+    --mcp-paper: #{$o-mcp-paper};
+    --mcp-ember-bright: #{$o-mcp-ember};
+}

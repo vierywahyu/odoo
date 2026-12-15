@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L1 governance: approval rules, approval requests (inbox), sessions, change journal with Undo. -->
+    <data>
+        <!-- ============================================================ approval rules -->
+        <record id="view_mcp_approval_rule_list" model="ir.ui.view">
+            <field name="name">mn.mcp.approval.rule.list</field>
+            <field name="model">mn.mcp.approval.rule</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" decoration-muted="not active">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="model_name"/>
+                    <field name="operation_summary"/>
+                    <field name="min_count" optional="show"/>
+                    <field name="amount_field" optional="hide"/>
+                    <field name="min_amount" optional="hide"/>
+                    <field name="outcome" widget="badge" decoration-danger="outcome == 'deny'"
+                           decoration-warning="outcome == 'approver'" decoration-info="outcome == 'confirm'"/>
+                    <field name="expiry_minutes" optional="show"/>
+                    <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+                    <field name="active" column_invisible="True"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_approval_rule_form" model="ir.ui.view">
+            <field name="name">mn.mcp.approval.rule.form</field>
+            <field name="model">mn.mcp.approval.rule</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <sheet>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1><field name="name" placeholder="e.g. An approver signs off credit notes over 10,000"/></h1>
+                        </div>
+                        <group>
+                            <group string="When the AI calls">
+                                <field name="model_name"/>
+                                <field name="op_read"/>
+                                <field name="op_write"/>
+                                <field name="op_create"/>
+                                <field name="op_unlink"/>
+                                <field name="op_method"/>
+                                <field name="op_action"/>
+                            </group>
+                            <group string="And">
+                                <field name="min_count"/>
+                                <field name="amount_field" placeholder="amount_total"/>
+                                <field name="min_amount" invisible="not amount_field"/>
+                                <field name="amount_mode" invisible="not amount_field"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="team_group_ids" widget="many2many_tags"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Then">
+                                <field name="outcome"/>
+                                <field name="approver_group_id" invisible="outcome != 'approver'"/>
+                                <field name="approver_user_ids" widget="many2many_tags" invisible="outcome != 'approver'"/>
+                                <field name="expiry_minutes" invisible="outcome not in ('approver', 'confirm')"/>
+                            </group>
+                            <group>
+                                <field name="sequence"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <field name="note" placeholder="Why this rule exists..."/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="view_mcp_approval_rule_search" model="ir.ui.view">
+            <field name="name">mn.mcp.approval.rule.search</field>
+            <field name="model">mn.mcp.approval.rule</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="model_name"/>
+                    <filter name="f_archived" string="Archived" domain="[('active', '=', False)]"/>
+                    <group>
+                        <filter name="g_outcome" string="Outcome" context="{'group_by': 'outcome'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        <record id="action_mcp_approval_rule" model="ir.actions.act_window">
+            <field name="name">Approval Rules</field>
+            <field name="res_model">mn.mcp.approval.rule</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Decide what the AI may do on its own</p>
+                <p>A rule matches a model, an operation and a size (records or an amount) and answers allow, confirm in
+                    the chat, needs an approver, or deny. The lowest sequence wins.</p>
+            </field>
+        </record>
+
+        <!-- ============================================================ approval requests -->
+        <record id="view_mcp_approval_request_list" model="ir.ui.view">
+            <field name="name">mn.mcp.approval.request.list</field>
+            <field name="model">mn.mcp.approval.request</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" create="false" delete="false" edit="false"
+                      decoration-warning="state == 'pending'" decoration-muted="state in ('expired', 'denied')"
+                      decoration-danger="state == 'failed'">
+                    <field name="name"/>
+                    <field name="create_date" string="Asked at"/>
+                    <field name="user_id"/>
+                    <field name="api_key_id" optional="hide"/>
+                    <field name="tool_name"/>
+                    <field name="model_name"/>
+                    <field name="record_count"/>
+                    <field name="rule_id" optional="show"/>
+                    <field name="expires_at" optional="show"/>
+                    <field name="decided_by_id" optional="show"/>
+                    <field name="state" widget="badge" decoration-warning="state == 'pending'"
+                           decoration-success="state == 'executed'" decoration-danger="state in ('failed', 'denied')"
+                           decoration-info="state == 'approved'"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_approval_request_form" model="ir.ui.view">
+            <field name="name">mn.mcp.approval.request.form</field>
+            <field name="model">mn.mcp.approval.request</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form" create="false" delete="false" edit="false">
+                    <header>
+                        <button name="action_approve" type="object" string="Approve and run" class="btn-primary"
+                                invisible="not can_decide"
+                                confirm="The call runs now, once, as the requester, with exactly these arguments. Approve?"/>
+                        <button name="action_deny" type="object" string="Deny" invisible="not can_decide"/>
+                        <field name="state" widget="statusbar" statusbar_visible="pending,approved,executed"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group string="The AI asked">
+                                <field name="user_id"/>
+                                <field name="api_key_id"/>
+                                <field name="session_id"/>
+                                <field name="tool_name"/>
+                                <field name="model_name"/>
+                                <field name="record_count"/>
+                            </group>
+                            <group string="Decision">
+                                <field name="rule_id"/>
+                                <field name="approver_group_id"/>
+                                <field name="approver_user_ids" widget="many2many_tags"/>
+                                <field name="expires_at"/>
+                                <field name="decided_by_id"/>
+                                <field name="decided_at"/>
+                                <field name="executed_at"/>
+                                <field name="can_decide" invisible="True"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Preview" name="preview">
+                                <field name="preview_html" nolabel="1"/>
+                            </page>
+                            <page string="Arguments" name="args">
+                                <group>
+                                    <field name="args_digest"/>
+                                    <field name="args_json"/>
+                                </group>
+                            </page>
+                            <page string="Result" name="result" invisible="state not in ('executed', 'failed')">
+                                <field name="result_summary" nolabel="1"/>
+                            </page>
+                            <page string="Note" name="note" invisible="not decision_note">
+                                <field name="decision_note" nolabel="1"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+        <record id="view_mcp_approval_request_search" model="ir.ui.view">
+            <field name="name">mn.mcp.approval.request.search</field>
+            <field name="model">mn.mcp.approval.request</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="user_id"/>
+                    <field name="tool_name"/>
+                    <field name="model_name"/>
+                    <filter name="f_pending" string="Waiting" domain="[('state', '=', 'pending')]"/>
+                    <filter name="f_done" string="Decided" domain="[('state', '!=', 'pending')]"/>
+                    <group>
+                        <filter name="g_state" string="State" context="{'group_by': 'state'}"/>
+                        <filter name="g_user" string="Requested by" context="{'group_by': 'user_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        <record id="action_mcp_approval_request" model="ir.actions.act_window">
+            <field name="name">Approval Requests</field>
+            <field name="res_model">mn.mcp.approval.request</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_f_pending': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No AI call is waiting for an approver</p>
+                <p>When a rule says "needs an approver", the call stops here with the exact records it would touch.
+                    Someone other than the requester approves it, and it runs once.</p>
+            </field>
+        </record>
+
+        <!-- ============================================================ change journal -->
+        <record id="view_mcp_journal_list" model="ir.ui.view">
+            <field name="name">mn.mcp.journal.list</field>
+            <field name="model">mn.mcp.journal</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" create="false" delete="false" edit="false"
+                      decoration-muted="undo_state == 'undone'">
+                    <field name="create_date" string="When"/>
+                    <field name="user_id"/>
+                    <field name="session_id" optional="show"/>
+                    <field name="tool_name" optional="hide"/>
+                    <field name="op" widget="badge" decoration-danger="op == 'unlink'" decoration-info="op == 'create'"/>
+                    <field name="model_name"/>
+                    <field name="res_id"/>
+                    <field name="record_name"/>
+                    <field name="field_summary"/>
+                    <field name="approval_id" optional="hide"/>
+                    <field name="undo_state" widget="badge" decoration-success="undo_state == 'undone'"/>
+                    <button name="action_undo_record" type="object" string="Undo" class="btn-link"
+                            invisible="undo_state != 'none'"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_journal_form" model="ir.ui.view">
+            <field name="name">mn.mcp.journal.form</field>
+            <field name="model">mn.mcp.journal</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form" create="false" delete="false" edit="false">
+                    <header>
+                        <button name="action_undo_record" type="object" string="Undo this record" class="btn-primary"
+                                invisible="undo_state != 'none'"/>
+                        <button name="action_undo_session" type="object" string="Undo the whole session"
+                                invisible="undo_state != 'none' or not session_id"/>
+                        <field name="undo_state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="op"/>
+                                <field name="model_name"/>
+                                <field name="res_id"/>
+                                <field name="record_name"/>
+                                <field name="write_date_after"/>
+                            </group>
+                            <group>
+                                <field name="user_id"/>
+                                <field name="api_key_id"/>
+                                <field name="session_id"/>
+                                <field name="audit_id"/>
+                                <field name="approval_id"/>
+                                <field name="undone_by_id" invisible="undo_state != 'undone'"/>
+                                <field name="undone_at" invisible="undo_state != 'undone'"/>
+                            </group>
+                        </group>
+                        <field name="changes_html" nolabel="1"/>
+                        <group string="Chain">
+                            <field name="prev_hash"/>
+                            <field name="row_hash"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="view_mcp_journal_search" model="ir.ui.view">
+            <field name="name">mn.mcp.journal.search</field>
+            <field name="model">mn.mcp.journal</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="model_name"/>
+                    <field name="record_name"/>
+                    <field name="session_id"/>
+                    <field name="user_id"/>
+                    <filter name="f_open" string="Not undone" domain="[('undo_state', '=', 'none')]"/>
+                    <filter name="f_undone" string="Undone" domain="[('undo_state', '=', 'undone')]"/>
+                    <group>
+                        <filter name="g_session" string="Session" context="{'group_by': 'session_id'}"/>
+                        <filter name="g_model" string="Model" context="{'group_by': 'model_name'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        <record id="action_mcp_journal" model="ir.actions.act_window">
+            <field name="name">Change Journal</field>
+            <field name="res_model">mn.mcp.journal</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">The AI has not changed anything yet</p>
+                <p>Every AI create, change and delete lands here with the value before and after. Undo one record or
+                    a whole session; a record someone edited since, or one that is posted, is never overwritten.</p>
+            </field>
+        </record>
+
+        <!-- ============================================================ sessions -->
+        <record id="view_mcp_session_list" model="ir.ui.view">
+            <field name="name">mn.mcp.session.list</field>
+            <field name="model">mn.mcp.session</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" create="false" delete="false" edit="false">
+                    <field name="started_at"/>
+                    <field name="last_seen"/>
+                    <field name="api_key_id"/>
+                    <field name="user_id"/>
+                    <field name="client_name"/>
+                    <field name="external_ref" optional="hide"/>
+                    <field name="call_count"/>
+                    <field name="journal_count"/>
+                    <field name="is_open" widget="boolean"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_session_form" model="ir.ui.view">
+            <field name="name">mn.mcp.session.form</field>
+            <field name="model">mn.mcp.session</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form" create="false" delete="false" edit="false">
+                    <header>
+                        <button name="action_undo_session" type="object" string="Undo this session" class="btn-primary"
+                                invisible="not journal_count"
+                                confirm="Every change the AI made in this session is reverted, or nothing is. Go on?"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_journal" type="object" class="oe_stat_button">
+                                <field name="journal_count" widget="statinfo" string="Changes"/>
+                            </button>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="api_key_id"/>
+                                <field name="user_id"/>
+                                <field name="client_name"/>
+                                <field name="external_ref"/>
+                            </group>
+                            <group>
+                                <field name="started_at"/>
+                                <field name="last_seen"/>
+                                <field name="call_count"/>
+                                <field name="is_open"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Changes" name="journal">
+                                <field name="journal_ids" readonly="1">
+                                    <list class="o_mcp_list">
+                                        <field name="create_date" string="When"/>
+                                        <field name="op"/>
+                                        <field name="model_name"/>
+                                        <field name="res_id"/>
+                                        <field name="record_name"/>
+                                        <field name="field_summary"/>
+                                        <field name="undo_state"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Calls" name="calls">
+                                <field name="audit_ids" readonly="1">
+                                    <list class="o_mcp_list">
+                                        <field name="create_date"/>
+                                        <field name="tool_name"/>
+                                        <field name="model_target"/>
+                                        <field name="status"/>
+                                        <field name="error_msg"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="action_mcp_session" model="ir.actions.act_window">
+            <field name="name">Sessions</field>
+            <field name="res_model">mn.mcp.session</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No AI session yet</p>
+                <p>A session is one conversation: the same key and client, with no more than 30 minutes between calls.</p>
+            </field>
+        </record>
+
+        <!-- audit: the session column -->
+        <record id="view_mcp_audit_list_session" model="ir.ui.view">
+            <field name="name">mn.mcp.audit.list.session</field>
+            <field name="model">mn.mcp.audit</field>
+            <field name="inherit_id" ref="view_audit_list"/>
+            <field name="arch" type="xml">
+                <field name="client_name" position="after">
+                    <field name="session_id" optional="hide"/>
+                </field>
+            </field>
+        </record>
+
+        <!-- ============================================================ menus -->
+        <menuitem id="menu_mcp_governance" name="Governance" parent="menu_root" sequence="17"/>
+        <menuitem id="menu_mcp_approval_request" name="Approval Requests" parent="menu_mcp_governance"
+                  action="action_mcp_approval_request" sequence="10"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_journal" name="Change Journal" parent="menu_mcp_governance"
+                  action="action_mcp_journal" sequence="20"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_session" name="Sessions" parent="menu_mcp_governance"
+                  action="action_mcp_session" sequence="30"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_approval_rule" name="Approval Rules" parent="menu_mcp_governance"
+                  action="action_mcp_approval_rule" sequence="40"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+    </data>
+</odoo>

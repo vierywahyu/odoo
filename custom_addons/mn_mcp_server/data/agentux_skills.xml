@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Starter skills (noupdate). Generic playbooks: adapt the steps to how your company works. -->
+    <data noupdate="1">
+        <record id="mcp_skill_month_end_close" model="mn.mcp.skill">
+            <field name="name">month-end-close</field>
+            <field name="sequence">10</field>
+            <field name="title">Month-end close checklist</field>
+            <field name="description">Walk the month-end close: unposted entries, unreconciled payments, open bills and invoices, then a short summary for the accountant.</field>
+            <field name="tool_names">odoo_glossary, odoo_list_metrics, odoo_search_count, odoo_read_group, odoo_search_read, odoo_activity_schedule</field>
+            <field name="body">Use this when someone asks to prepare or check the month-end close.
+
+1. Ask which month and which company, unless the user already said so.
+2. Read the business terms with `odoo_glossary` and the agreed numbers with `odoo_list_metrics` before building your own queries.
+3. Count draft journal entries dated in the month (`odoo_search_count` on `account.move`, state draft). List the ten largest with `odoo_search_read`.
+4. Check payments that are not matched to an invoice or bill yet, grouped by journal (`odoo_read_group`).
+5. Group open customer invoices and vendor bills by due month (`odoo_read_group` on `account.move`, payment state not paid).
+6. Do not post, reconcile or change anything yourself. Propose the actions and, if the user agrees, schedule a to-do for the accountant with `odoo_activity_schedule`.
+7. Finish with a five-line summary: what is ready, what blocks the close, and who should act.</field>
+        </record>
+        <record id="mcp_skill_overdue_followup" model="mn.mcp.skill">
+            <field name="name">overdue-invoice-follow-up</field>
+            <field name="sequence">20</field>
+            <field name="title">Overdue invoice follow-up</field>
+            <field name="description">Find customer invoices past their due date, rank customers by amount overdue, and draft polite follow-ups for a person to send.</field>
+            <field name="tool_names">odoo_glossary, odoo_read_group, odoo_search_read, odoo_message_post, odoo_activity_schedule</field>
+            <field name="body">Use this when someone asks who owes money, or to chase late payments.
+
+1. Look up what this company calls "overdue" with `odoo_glossary` (grace days, which journals count).
+2. Group posted customer invoices that are not paid and past their due date by customer (`odoo_read_group` on `account.move`, sum of the amount still due).
+3. Show the top customers with the amount overdue and the oldest due date.
+4. For each customer the user picks, read the invoices (`odoo_search_read`) and draft a short, polite reminder that lists them.
+5. Never send email on your own. Post the draft as an internal note (`odoo_message_post`) or schedule a follow-up activity (`odoo_activity_schedule`) only when the user says so.</field>
+        </record>
+        <record id="mcp_skill_stock_reorder" model="mn.mcp.skill">
+            <field name="name">stock-reorder-review</field>
+            <field name="sequence">30</field>
+            <field name="title">Stock reorder review</field>
+            <field name="description">Review products below their minimum stock and propose what to reorder, without creating purchase orders on your own.</field>
+            <field name="tool_names">odoo_glossary, odoo_search_read, odoo_read_group, odoo_activity_schedule</field>
+            <field name="body">Use this when someone asks what to reorder or which products are running out.
+
+1. Read the reordering rules (`odoo_search_read` on `stock.warehouse.orderpoint`): product, warehouse, minimum and maximum.
+2. Compare them with the quantity on hand per product and warehouse (`odoo_read_group` on `stock.quant`).
+3. List the products below their minimum, with the quantity needed to reach the maximum.
+4. Point out products with no reordering rule that sold or moved recently, if the user wants a wider view.
+5. Do not create or confirm purchase orders yourself. Propose the list and, if the user agrees, schedule a to-do for the buyer with `odoo_activity_schedule`.</field>
+        </record>
+    </data>
+</odoo>

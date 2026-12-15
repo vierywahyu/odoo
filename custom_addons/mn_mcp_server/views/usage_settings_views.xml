@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_mcp_settings_usage" model="ir.ui.view">
+            <field name="name">res.config.settings.mcp.usage</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="mn_mcp_server.view_mcp_settings"/>
+            <field name="arch" type="xml">
+                <xpath expr="//block[@name='mcp_external']" position="after">
+                    <block title="Usage and budgets" name="mcp_usage"
+                           help="Calls and estimated tokens are rolled up per day, key, tool and client. Budgets per key, user or company warn, then block.">
+                        <setting id="mcp_usage_links" string="Usage &amp; Cost"
+                                 help="The cockpit, the daily rollups and the budgets.">
+                            <div class="mt-2">
+                                <button name="%(mn_mcp_server.action_mcp_usage)d" type="action"
+                                        string="Open the cockpit" class="btn-link" icon="oi-arrow-right"/>
+                                <button name="%(mn_mcp_server.action_mcp_budget)d" type="action"
+                                        string="Budgets" class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Beta" name="mcp_beta"
+                           help="Two MCP extensions that are still Beta in the specification. Off by default.">
+                        <setting id="mcp_beta_on" string="Tasks and Events"
+                                 help="Tasks: long bulk calls run in the background, in batches, as the user who asked, with progress and cancel (MCP Tasks extension, and odoo_task_* tools for other clients). Events: agents subscribe to new, updated or changed records and poll them, or receive them on a webhook.">
+                            <field name="mcp_beta"/>
+                        </setting>
+                        <setting id="mcp_task_thr" string="Run as a task over N records" invisible="not mcp_beta">
+                            <field name="mcp_task_threshold"/>
+                        </setting>
+                        <setting id="mcp_task_chunk" string="Task batch size" invisible="not mcp_beta">
+                            <field name="mcp_task_chunk"/>
+                        </setting>
+                    </block>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

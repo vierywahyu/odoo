@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mn_mcp_server.Home">
+        <div class="o_mcp_shell o_mcp_board o_mcp_home o_action">
+            <header class="o_mcp_board_head">
+                <div class="o_mcp_board_titles">
+                    <div class="o_mcp_kicker"><t t-out="this.home.kicker || ''"/>
+                        <span class="o_mcp_chip"><t t-out="this.labels.endpoint"/> <code t-out="this.home.endpoint || '/mn_mcp'"/></span>
+                        <span class="o_mcp_chip o_mcp_chip_hint" t-out="this.labels.hint"/>
+                    </div>
+                    <McpHeadline t-if="this.home.headline" text="this.home.headline"/>
+                </div>
+                <button class="o_mcp_btn_ghost" t-on-click="() => this.load()" t-att-title="this.labels.refresh">
+                    <i class="oi" data-icon="refresh"/>
+                </button>
+            </header>
+            <div t-if="this.data.loading and !this.data.home" class="o_mcp_skel"/>
+            <t t-else="">
+                <McpRail readings="this.home.readings"/>
+                <section t-if="this.lanes.length" class="o_mcp_lanes">
+                    <t t-foreach="this.lanes" t-as="lane" t-key="lane.key">
+                        <button t-att-class="'o_mcp_lane o_mcp_tone_' + lane.tone" t-att-data-lane="lane.key"
+                                t-on-click="() => this.openTile(lane)">
+                            <span class="o_mcp_lane_title"><i class="oi" t-att-data-icon="lane.icon"/> <t t-out="lane.title"/></span>
+                            <span class="o_mcp_lane_value" t-out="lane.value"/>
+                            <span class="o_mcp_lane_label" t-out="lane.label"/>
+                        </button>
+                    </t>
+                </section>
+                <section class="o_mcp_panel">
+                    <h2 class="o_mcp_section_title" t-out="this.labels.timeline"/>
+                    <div class="o_mcp_chart" t-ref="this.chart"/>
+                </section>
+                <div class="o_mcp_grid2">
+                    <McpLedger title="this.labels.waiting" rows="this.home.pending" cols="this.pendingCols"
+                               empty="this.labels.noWaiting" onRow="(row) => this.openRequest(row)"/>
+                    <section class="o_mcp_gauges">
+                        <h2 class="o_mcp_section_title" t-out="this.labels.budgets"/>
+                        <div t-if="!(this.home.budgets or []).length" class="o_mcp_muted" t-out="this.labels.noBudget"/>
+                        <div t-else="" class="o_mcp_gauge_list">
+                            <t t-foreach="this.home.budgets" t-as="g" t-key="g.id">
+                                <button t-att-class="'o_mcp_gauge o_mcp_gauge_' + g.state" t-on-click="() => this.openBudget(g)">
+                                    <div class="o_mcp_gauge_head">
+                                        <span class="o_mcp_gauge_name" t-out="g.name"/>
+                                        <span class="o_mcp_gauge_fig"><t t-out="g.used_label"/> / <t t-out="g.cap_label"/></span>
+                                    </div>
+                                    <div class="o_mcp_gauge_track">
+                                        <span class="o_mcp_gauge_fill" t-att-style="this.gaugeStyle(g)"/>
+                                    </div>
+                                </button>
+                            </t>
+                        </div>
+                    </section>
+                </div>
+                <div class="o_mcp_grid2">
+                    <McpLedger title="this.labels.tools" rows="this.home.tools" cols="this.toolCols" empty="this.labels.empty"/>
+                    <McpLedger title="this.labels.keys" rows="this.home.keys" cols="this.keyCols" empty="this.labels.empty"/>
+                </div>
+                <McpLedger title="this.labels.events" rows="this.home.events" cols="this.eventCols" empty="this.labels.empty"
+                           onRow="(row) => this.openEvent(row)"/>
+                <section class="o_mcp_tiles">
+                    <t t-foreach="this.tiles" t-as="tile" t-key="tile.key">
+                        <button class="o_mcp_tile" t-att-data-tile="tile.key" t-on-click="() => this.openTile(tile)">
+                            <i class="oi" t-att-data-icon="tile.icon"/>
+                            <span class="o_mcp_tile_title" t-out="tile.title"/>
+                            <span class="o_mcp_tile_desc" t-out="tile.description"/>
+                        </button>
+                    </t>
+                </section>
+            </t>
+        </div>
+    </t>
+</templates>

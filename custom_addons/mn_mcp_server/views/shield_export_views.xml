@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L2 (shield): audit export targets (OTLP, Splunk HEC, webhook). -->
+    <data>
+        <record id="view_mcp_export_target_list" model="ir.ui.view">
+            <field name="name">mn.mcp.export.target.list</field>
+            <field name="model">mn.mcp.export.target</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" decoration-danger="last_status == 'failed'" decoration-muted="not active">
+                    <field name="name"/>
+                    <field name="kind"/>
+                    <field name="endpoint"/>
+                    <field name="last_audit_id"/>
+                    <field name="sent_rows"/>
+                    <field name="last_run"/>
+                    <field name="last_status" widget="badge" decoration-success="last_status == 'ok'"
+                           decoration-info="last_status == 'simulated'" decoration-danger="last_status == 'failed'"/>
+                    <field name="active" column_invisible="True"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_export_target_form" model="ir.ui.view">
+            <field name="name">mn.mcp.export.target.form</field>
+            <field name="model">mn.mcp.export.target</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <header>
+                        <button name="action_mcp_send_test" type="object" string="Send test" class="oe_highlight"
+                                groups="mn_mcp_server.group_mcp_manager"/>
+                        <button name="action_mcp_export_now" type="object" string="Export now"
+                                groups="mn_mcp_server.group_mcp_manager"/>
+                        <button name="action_mcp_reset_cursor" type="object" string="Resend from the start"
+                                groups="mn_mcp_server.group_mcp_manager"
+                                confirm="Every audit row will be sent again on the next run. Continue?"/>
+                        <field name="last_status" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_title"><h1><field name="name" placeholder="e.g. Company SIEM"/></h1></div>
+                        <group>
+                            <group string="Receiver">
+                                <field name="kind"/>
+                                <field name="otlp_signal" invisible="kind != 'otlp'"/>
+                                <field name="endpoint" placeholder="https://"/>
+                                <field name="secret" password="True" placeholder="token or signing key (write-only)"/>
+                                <field name="has_secret" string="Secret set" readonly="1"/>
+                                <field name="timeout"/>
+                                <field name="active" invisible="1"/>
+                            </group>
+                            <group string="What is sent">
+                                <field name="filter_domain" widget="domain" options="{'model': 'mn.mcp.audit'}"/>
+                                <field name="batch_rows"/>
+                                <field name="max_bytes"/>
+                            </group>
+                            <group string="Progress">
+                                <field name="last_audit_id"/>
+                                <field name="sent_rows"/>
+                                <field name="sent_batches"/>
+                                <field name="last_batch_bytes"/>
+                                <field name="last_run"/>
+                                <field name="last_error" invisible="not last_error"/>
+                            </group>
+                        </group>
+                        <div class="text-muted">
+                            Requests go out only when Settings &gt; MCP &gt; External calls is on; until then the
+                            built-in simulator answers and nothing leaves the server. The secret is write-only.
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="action_mcp_export_target" model="ir.actions.act_window">
+            <field name="name">Audit Export</field>
+            <field name="res_model">mn.mcp.export.target</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No export target</p>
+                <p>Send the audit log to an OpenTelemetry collector, Splunk or a webhook, row by row, once.</p>
+            </field>
+        </record>
+    </data>
+</odoo>
