@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_mcp_bundle_list" model="ir.ui.view">
+            <field name="name">mn.mcp.bundle.list</field>
+            <field name="model">mn.mcp.bundle</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" decoration-muted="not available">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="tags" optional="show"/>
+                    <field name="tool_count"/>
+                    <field name="available" widget="boolean"/>
+                    <field name="active" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mcp_bundle_form" model="ir.ui.view">
+            <field name="name">mn.mcp.bundle.form</field>
+            <field name="model">mn.mcp.bundle</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <sheet>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_title"><h1><field name="name" placeholder="e.g. Finance"/></h1></div>
+                        <div class="alert alert-warning" role="alert" invisible="available">
+                            None of the models of this bundle is installed (<field name="missing_models" readonly="1" class="d-inline"/>): it still allows its built-in tools.
+                        </div>
+                        <div class="alert alert-warning" role="alert" invisible="not unknown_tools">
+                            Not tools of this server: <field name="unknown_tools" readonly="1" class="d-inline"/>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="tags"/>
+                                <field name="model_names" placeholder="account.move, account.payment"/>
+                                <field name="tool_count"/>
+                                <field name="active" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="description" nolabel="1" colspan="2" placeholder="What this bundle is for"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Tools" name="tools">
+                                <group>
+                                    <field name="tool_names" placeholder="odoo_search_read&#10;odoo_read_group&#10;odoo_glossary"/>
+                                    <field name="custom_tool_ids" widget="many2many_tags"/>
+                                    <field name="metric_ids" widget="many2many_tags"/>
+                                </group>
+                                <p class="text-muted">A key or OAuth client with bundles sees only their tools, plus <code>odoo_find_tools</code>. Custom tools and metrics on the bundle's models join automatically.</p>
+                            </page>
+                            <page string="Assigned to" name="assigned">
+                                <group>
+                                    <field name="key_ids" widget="many2many_tags"/>
+                                    <field name="client_ids" widget="many2many_tags"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mcp_bundle_search" model="ir.ui.view">
+            <field name="name">mn.mcp.bundle.search</field>
+            <field name="model">mn.mcp.bundle</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="tags"/>
+                    <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mcp_bundle" model="ir.actions.act_window">
+            <field name="name">Tool Bundles</field>
+            <field name="res_model">mn.mcp.bundle</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No tool bundle yet</p>
+                <p>A bundle is a named set of tools. Give one to a key or an OAuth client and the assistant sees a
+                   short, relevant tool list instead of every tool.</p>
+            </field>
+        </record>
+
+        <!-- keys and OAuth clients: bundles + in-chat views -->
+        <record id="view_mcp_api_key_form_agentux" model="ir.ui.view">
+            <field name="name">mn.mcp.api_key.form.agentux</field>
+            <field name="model">mn.mcp.api_key</field>
+            <field name="inherit_id" ref="view_api_key_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='perm_unlink']" position="after">
+                    <field name="ui_views"/>
+                    <field name="bundle_ids" widget="many2many_tags" readonly="1"
+                           placeholder="Every tool (a manager assigns bundles from Tools > Tool Bundles)"/>
+                </xpath>
+                <xpath expr="//page[@name='connect']" position="before">
+                    <page string="Connect any client" name="connect_any">
+                        <p>Step-by-step setup for Claude, ChatGPT, Copilot, Gemini CLI, Cursor, VS Code and others, with a test call.</p>
+                        <button name="%(action_mcp_connect_wizard)d" type="action" string="Open the connect wizard"
+                                class="btn-primary" context="{'default_key_id': id}"/>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_mcp_oauth_client_form_agentux" model="ir.ui.view">
+            <field name="name">mn.mcp.oauth.client.form.agentux</field>
+            <field name="model">mn.mcp.oauth.client</field>
+            <field name="inherit_id" ref="view_mcp_oauth_client_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='active']" position="after">
+                    <field name="bundle_ids" widget="many2many_tags" placeholder="Every tool"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

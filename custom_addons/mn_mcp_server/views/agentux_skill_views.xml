@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_mcp_skill_list" model="ir.ui.view">
+            <field name="name">mn.mcp.skill.list</field>
+            <field name="model">mn.mcp.skill</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list">
+                    <field name="sequence" widget="handle"/>
+                    <field name="title"/>
+                    <field name="name"/>
+                    <field name="description" optional="show"/>
+                    <field name="uri" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mcp_skill_form" model="ir.ui.view">
+            <field name="name">mn.mcp.skill.form</field>
+            <field name="model">mn.mcp.skill</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <sheet>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_title"><h1><field name="title" placeholder="e.g. Month-end close"/></h1></div>
+                        <group>
+                            <group>
+                                <field name="name" placeholder="month-end-close"/>
+                                <field name="uri" readonly="1"/>
+                                <field name="active" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="tool_names" placeholder="odoo_search_read, odoo_read_group"/>
+                                <field name="glossary_ids" widget="many2many_tags"/>
+                                <field name="metric_ids" widget="many2many_tags"/>
+                            </group>
+                        </group>
+                        <field name="description" class="w-100 mb-3" placeholder="One sentence: what it does and when to use it."/>
+                        <notebook>
+                            <page string="Playbook" name="body">
+                                <field name="body" class="o_mcp_mono" placeholder="1. ...&#10;2. ..."/>
+                            </page>
+                        </notebook>
+                        <p class="text-muted">Published to AI clients as <code>SKILL.md</code> (Skills extension, <code>skills/list</code>) and as the prompt <code>skill_&lt;name&gt;</code> for clients without it. The linked business terms and metrics are added below the playbook.</p>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mcp_skill_search" model="ir.ui.view">
+            <field name="name">mn.mcp.skill.search</field>
+            <field name="model">mn.mcp.skill</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="title"/>
+                    <field name="name"/>
+                    <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mcp_skill" model="ir.actions.act_window">
+            <field name="name">Skills</field>
+            <field name="res_model">mn.mcp.skill</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No skill yet</p>
+                <p>A skill is a playbook the assistant can load: the steps of a task, the tools to use, and your
+                   business terms and metrics.</p>
+            </field>
+        </record>
+    </data>
+</odoo>

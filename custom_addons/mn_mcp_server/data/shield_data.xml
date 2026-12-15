@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L2 (shield): default response-shield rules and profiles, and the audit export cron. noupdate: a buyer's
+         edits survive upgrades. Personal-data rules skip MCP managers; the injection rule applies to everyone. -->
+    <data noupdate="1">
+        <record id="mcp_shield_rule_card" model="mn.mcp.shield.rule">
+            <field name="name">Payment card numbers</field>
+            <field name="sequence">10</field>
+            <field name="kind">pii</field>
+            <field name="pattern_key">card</field>
+            <field name="action">mask</field>
+            <field name="scope">global</field>
+            <field name="exempt_group_ids" eval="[(6, 0, [ref('mn_mcp_server.group_mcp_manager')])]"/>
+        </record>
+        <record id="mcp_shield_rule_iban" model="mn.mcp.shield.rule">
+            <field name="name">Bank account numbers (IBAN)</field>
+            <field name="sequence">20</field>
+            <field name="kind">pii</field>
+            <field name="pattern_key">iban</field>
+            <field name="action">mask</field>
+            <field name="scope">global</field>
+            <field name="exempt_group_ids" eval="[(6, 0, [ref('mn_mcp_server.group_mcp_manager')])]"/>
+        </record>
+        <record id="mcp_shield_rule_sa_id" model="mn.mcp.shield.rule">
+            <field name="name">Saudi national ID / iqama</field>
+            <field name="sequence">30</field>
+            <field name="kind">pii</field>
+            <field name="pattern_key">sa_national_id</field>
+            <field name="action">mask</field>
+            <field name="scope">global</field>
+            <field name="exempt_group_ids" eval="[(6, 0, [ref('mn_mcp_server.group_mcp_manager')])]"/>
+        </record>
+        <record id="mcp_shield_rule_eg_id" model="mn.mcp.shield.rule">
+            <field name="name">Egyptian national ID</field>
+            <field name="sequence">31</field>
+            <field name="kind">pii</field>
+            <field name="pattern_key">eg_national_id</field>
+            <field name="action">mask</field>
+            <field name="scope">global</field>
+            <field name="exempt_group_ids" eval="[(6, 0, [ref('mn_mcp_server.group_mcp_manager')])]"/>
+        </record>
+        <record id="mcp_shield_rule_ae_id" model="mn.mcp.shield.rule">
+            <field name="name">Emirates ID</field>
+            <field name="sequence">32</field>
+            <field name="kind">pii</field>
+            <field name="pattern_key">ae_emirates_id</field>
+            <field name="action">mask</field>
+            <field name="scope">global</field>
+            <field name="exempt_group_ids" eval="[(6, 0, [ref('mn_mcp_server.group_mcp_manager')])]"/>
+        </record>
+        <record id="mcp_shield_rule_injection" model="mn.mcp.shield.rule">
+            <field name="name">Instructions hidden in record text</field>
+            <field name="sequence">50</field>
+            <field name="kind">injection</field>
+            <field name="action">wrap</field>
+            <field name="threshold">50</field>
+            <field name="scope">global</field>
+        </record>
+
+        <!-- Strict: the global rules plus contact details masked -->
+        <record id="mcp_shield_rule_email_strict" model="mn.mcp.shield.rule">
+            <field name="name">E-mail addresses (strict profile)</field>
+            <field name="sequence">60</field>
+            <field name="kind">pii</field>
+            <field name="pattern_key">email</field>
+            <field name="action">mask</field>
+            <field name="scope">profiles</field>
+        </record>
+        <record id="mcp_shield_rule_phone_strict" model="mn.mcp.shield.rule">
+            <field name="name">Phone numbers (strict profile)</field>
+            <field name="sequence">61</field>
+            <field name="kind">pii</field>
+            <field name="pattern_key">phone</field>
+            <field name="action">mask</field>
+            <field name="scope">profiles</field>
+        </record>
+        <record id="mcp_shield_profile_standard" model="mn.mcp.shield.profile">
+            <field name="name">Standard</field>
+            <field name="sequence">10</field>
+            <field name="include_global" eval="True"/>
+            <field name="description">The global rules: cards, IBANs and national IDs masked for everyone but MCP managers; instructions hidden in record text wrapped as untrusted content.</field>
+        </record>
+        <record id="mcp_shield_profile_strict" model="mn.mcp.shield.profile">
+            <field name="name">Strict</field>
+            <field name="sequence">20</field>
+            <field name="include_global" eval="True"/>
+            <field name="description">The global rules, plus e-mail addresses and phone numbers masked. For agents that do not need contact details.</field>
+            <field name="rule_ids" eval="[(6, 0, [ref('mcp_shield_rule_email_strict'), ref('mcp_shield_rule_phone_strict')])]"/>
+        </record>
+
+        <record id="mcp_cron_export" model="ir.cron">
+            <field name="name">MCP: export audit log</field>
+            <field name="model_id" ref="model_mn_mcp_export_target"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_export()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

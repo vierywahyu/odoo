@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mn_mcp_server.Approvals">
+        <div class="o_mcp_shell o_mcp_board o_mcp_approvals o_action">
+            <header class="o_mcp_board_head">
+                <div class="o_mcp_board_titles">
+                    <div class="o_mcp_kicker"><t t-out="this.board.kicker || ''"/></div>
+                    <McpHeadline t-if="this.board.headline" text="this.board.headline"/>
+                </div>
+                <div class="o_mcp_head_tools">
+                    <button class="o_mcp_btn_ghost" t-on-click="() => this.openRules()" t-att-title="this.labels.rulesLink">
+                        <i class="oi" data-icon="tune"/>
+                    </button>
+                    <button class="o_mcp_btn_ghost" t-on-click="() => this.load()" t-att-title="this.labels.refresh">
+                        <i class="oi" data-icon="refresh"/>
+                    </button>
+                </div>
+            </header>
+            <McpRail readings="this.board.readings"/>
+            <div class="o_mcp_split">
+                <section class="o_mcp_queue">
+                    <h2 class="o_mcp_section_title" t-out="this.labels.queue"/>
+                    <div t-if="!(this.board.pending or []).length" class="o_mcp_panel o_mcp_muted" t-out="this.labels.emptyQueue"/>
+                    <t t-foreach="this.board.pending or []" t-as="row" t-key="row.id">
+                        <article t-att-class="'o_mcp_card o_mcp_tone_' + row.tone" t-att-data-request="row.id">
+                            <div class="o_mcp_card_head">
+                                <span class="o_mcp_card_ref" t-out="row.name"/>
+                                <span t-att-class="'o_mcp_pill o_mcp_pill_' + row.tone"><t t-out="this.labels.age"/> <t t-out="row.age"/></span>
+                            </div>
+                            <p class="o_mcp_card_summary" t-out="row.summary"/>
+                            <dl class="o_mcp_card_meta">
+                                <dt t-out="this.labels.by"/><dd t-out="row.requester"/>
+                                <dt t-if="row.fields" t-out="this.labels.fields"/><dd t-if="row.fields" t-out="row.fields"/>
+                                <dt t-if="row.sample" t-out="this.labels.sample"/><dd t-if="row.sample" t-out="row.sample"/>
+                                <dt t-out="this.labels.tool"/><dd><code t-out="row.tool"/></dd>
+                                <dt t-if="row.rule" t-out="this.labels.rule"/><dd t-if="row.rule" t-out="row.rule"/>
+                                <dt t-if="row.expires" t-out="this.labels.expires"/><dd t-if="row.expires" t-out="row.expires"/>
+                            </dl>
+                            <div class="o_mcp_card_actions">
+                                <t t-if="row.can_decide">
+                                    <button class="o_mcp_btn_ember" t-att-disabled="this.data.busy === row.id"
+                                            t-on-click="() => this.decide(row, 'approve')" t-out="this.labels.approve"/>
+                                    <button class="o_mcp_btn_line" t-att-disabled="this.data.busy === row.id"
+                                            t-on-click="() => this.decide(row, 'deny')" t-out="this.labels.deny"/>
+                                </t>
+                                <span t-else="" class="o_mcp_muted o_mcp_small" t-out="this.labels.notYours"/>
+                                <button class="o_mcp_btn_link" t-on-click="() => this.openRequest(row)" t-out="this.labels.open"/>
+                            </div>
+                        </article>
+                    </t>
+                </section>
+                <aside class="o_mcp_side">
+                    <section class="o_mcp_panel">
+                        <h2 class="o_mcp_section_title" t-out="this.labels.aging"/>
+                        <div class="o_mcp_chart o_mcp_chart_sm" t-ref="this.chart"/>
+                    </section>
+                    <McpLedger title="this.labels.rules" rows="this.board.rules" cols="this.ruleCols" empty="this.labels.emptyHistory"/>
+                </aside>
+            </div>
+            <McpLedger title="this.labels.history" rows="this.board.history" cols="this.historyCols"
+                       empty="this.labels.emptyHistory" onRow="(row) => this.openRequest(row)"/>
+        </div>
+    </t>
+</templates>

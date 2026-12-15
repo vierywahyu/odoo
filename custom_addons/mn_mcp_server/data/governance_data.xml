@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L1 governance: request numbering, the two default rules, the expiry cron. noupdate: an administrator's
+         edits to the rules survive an upgrade. -->
+    <data noupdate="1">
+        <record id="mcp_seq_approval_request" model="ir.sequence">
+            <field name="name">MCP approval request</field>
+            <field name="code">mn.mcp.approval.request</field>
+            <field name="prefix">APR/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="mcp_rule_confirm_unlink" model="mn.mcp.approval.rule">
+            <field name="name">Confirm every delete in the chat</field>
+            <field name="sequence">50</field>
+            <field name="model_name">*</field>
+            <field name="op_unlink" eval="True"/>
+            <field name="outcome">confirm</field>
+            <field name="expiry_minutes">5</field>
+            <field name="note">The user sees exactly which records go and says yes in the chat before anything is deleted.</field>
+        </record>
+        <record id="mcp_rule_approver_bulk_write" model="mn.mcp.approval.rule">
+            <field name="name">An approver signs off writes over 50 records</field>
+            <field name="sequence">40</field>
+            <field name="model_name">*</field>
+            <field name="op_write" eval="True"/>
+            <field name="min_count">51</field>
+            <field name="outcome">approver</field>
+            <field name="approver_group_id" ref="group_mcp_approver"/>
+            <field name="expiry_minutes">240</field>
+            <field name="note">A change to more than 50 records waits in Approval Requests until someone other than the requester approves it. It then runs once, with exactly the arguments that were approved.</field>
+        </record>
+
+        <record id="mcp_cron_approval_expire" model="ir.cron">
+            <field name="name">MCP: expire approval requests</field>
+            <field name="model_id" ref="model_mn_mcp_approval_request"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_expire()</field>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

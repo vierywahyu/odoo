@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_mn_mcp_idp_manager,mn.mcp.idp manager,mn.mcp.idp,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_idp_company,mn.mcp.idp: multi-company,mn.mcp.idp,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_idp_mapping_manager,mn.mcp.idp.mapping manager,mn.mcp.idp.mapping,mn_mcp_server.group_mcp_manager,crud,
+access_mn_mcp_idp_link_manager,mn.mcp.idp.link manager,mn.mcp.idp.link,mn_mcp_server.group_mcp_manager,crud,
+access_mn_mcp_idp_test_manager,mn.mcp.idp.test manager,mn.mcp.idp.test,mn_mcp_server.group_mcp_manager,crud,

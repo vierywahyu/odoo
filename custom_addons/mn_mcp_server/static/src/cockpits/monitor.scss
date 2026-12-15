@@ -1,0 +1,10 @@
+// Live Monitor: the shared board styles live in home/home.scss (.o_mcp_board); only the live dot is specific.
+.o_mcp_monitor {
+    .o_mcp_live { display: inline-flex; align-items: center; gap: 6px; }
+    .o_mcp_live_dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--mcp-good);
+    }
+}

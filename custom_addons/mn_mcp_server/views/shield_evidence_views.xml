@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L2 (shield): audit evidence packs (date range of one company's chain) and their PDF. -->
+    <data>
+        <record id="view_mcp_evidence_list" model="ir.ui.view">
+            <field name="name">mn.mcp.evidence.list</field>
+            <field name="model">mn.mcp.evidence</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" decoration-danger="state == 'done' and not range_ok">
+                    <field name="name"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="rows_count"/>
+                    <field name="hits_count"/>
+                    <field name="range_ok" widget="boolean"/>
+                    <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_evidence_form" model="ir.ui.view">
+            <field name="name">mn.mcp.evidence.form</field>
+            <field name="model">mn.mcp.evidence</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <header>
+                        <button name="action_mcp_generate" type="object" string="Generate" class="oe_highlight"
+                                invisible="state != 'draft'"/>
+                        <button name="action_mcp_print" type="object" string="Print PDF"
+                                invisible="state != 'done'" class="oe_highlight"/>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title"><h1><field name="name"/></h1></div>
+                        <group>
+                            <group string="Range">
+                                <field name="company_id" readonly="state != 'draft'"/>
+                                <field name="date_from" readonly="state != 'draft'"/>
+                                <field name="date_to" readonly="state != 'draft'"/>
+                                <field name="generated_at" invisible="state != 'done'"/>
+                                <field name="generated_by" invisible="state != 'done'"/>
+                            </group>
+                            <group string="Verification" invisible="state != 'done'">
+                                <field name="range_ok"/>
+                                <field name="range_reason" invisible="range_ok"/>
+                                <field name="range_broken_id" invisible="range_ok"/>
+                                <field name="chain_ok"/>
+                                <field name="chain_checked"/>
+                                <field name="rows_count"/>
+                                <field name="hits_count"/>
+                            </group>
+                        </group>
+                        <group string="Chain" invisible="state != 'done'">
+                            <field name="first_id"/>
+                            <field name="last_id"/>
+                            <field name="head_hash" class="o_mcp_mono"/>
+                            <field name="first_hash" class="o_mcp_mono"/>
+                            <field name="tail_hash" class="o_mcp_mono"/>
+                            <field name="digest" class="o_mcp_mono"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="action_mcp_evidence" model="ir.actions.act_window">
+            <field name="name">Evidence Packs</field>
+            <field name="res_model">mn.mcp.evidence</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No evidence pack yet</p>
+                <p>Pick a date range: the pack recomputes the audit chain, counts the calls and shield hits, and
+                    prints a PDF with the head and tail hashes.</p>
+            </field>
+        </record>
+
+        <!-- PDF -->
+        <record id="action_report_mcp_evidence" model="ir.actions.report">
+            <field name="name">Audit evidence pack</field>
+            <field name="model">mn.mcp.evidence</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">mn_mcp_server.report_mcp_evidence</field>
+            <field name="print_report_name">'MCP evidence %s - %s' % (object.date_from, object.date_to)</field>
+            <field name="binding_model_id" ref="model_mn_mcp_evidence"/>
+            <field name="binding_type">report</field>
+        </record>
+        <template id="report_mcp_evidence">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <t t-set="s" t-value="o._mcp_summary()"/>
+                        <div class="page o_mcp_evidence">
+                            <h2>MCP audit evidence</h2>
+                            <p>
+                                <strong t-out="o.company_id.name"/>:
+                                audit rows created from <span t-out="o.date_from"/> to <span t-out="o.date_to"/>
+                                (whole days, UTC).
+                                Generated <span t-out="o.generated_at"/> by <span t-out="o.generated_by.name"/>.
+                            </p>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr><th>Rows in range</th><td t-out="o.rows_count"/></tr>
+                                    <tr><th>First / last row id</th>
+                                        <td><span t-out="o.first_id"/> / <span t-out="o.last_id"/></td></tr>
+                                    <tr><th>Head hash (anchor)</th><td><code t-out="o.head_hash or '-'"/></td></tr>
+                                    <tr><th>First row hash</th><td><code t-out="o.first_hash or '-'"/></td></tr>
+                                    <tr><th>Tail hash</th><td><code t-out="o.tail_hash or '-'"/></td></tr>
+                                    <tr><th>Range verification</th>
+                                        <td>
+                                            <t t-if="o.range_ok">Intact: every row recomputed and linked.</t>
+                                            <t t-else="">BROKEN at row <span t-out="o.range_broken_id"/>
+                                                (<span t-out="o.range_reason"/>).</t>
+                                        </td></tr>
+                                    <tr><th>Chain from range start to generation</th>
+                                        <td>
+                                            <t t-if="o.chain_ok">Intact</t><t t-else="">BROKEN</t>
+                                            (<span t-out="o.chain_checked"/> rows checked)
+                                        </td></tr>
+                                    <tr><th>Shield hits</th><td t-out="o.hits_count"/></tr>
+                                </tbody>
+                            </table>
+                            <h4>Calls by tool</h4>
+                            <table class="table table-sm">
+                                <thead><tr><th>Tool / method</th><th class="text-end">Calls</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="s.get('tools', [])" t-as="row">
+                                        <td t-out="row[0]"/><td class="text-end" t-out="row[1]"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <h4>Calls by status</h4>
+                            <table class="table table-sm">
+                                <thead><tr><th>Status</th><th class="text-end">Calls</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="s.get('statuses', [])" t-as="row">
+                                        <td t-out="row[0]"/><td class="text-end" t-out="row[1]"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <h4>Response shield hits</h4>
+                            <table class="table table-sm">
+                                <thead><tr><th>Rule</th><th>Kind</th><th>Action</th>
+                                    <th class="text-end">Hits</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="s.get('hits', [])" t-as="row">
+                                        <td t-out="row[0]"/><td t-out="row[1]"/><td t-out="row[2]"/>
+                                        <td class="text-end" t-out="row[3]"/>
+                                    </tr>
+                                    <tr t-if="not s.get('hits')"><td colspan="4">No hit in this range.</td></tr>
+                                </tbody>
+                            </table>
+                            <p class="small">
+                                Pack digest (SHA-256 of the summary above): <code t-out="o.digest"/>.
+                                Each audit row hashes its own content with the previous row's hash (SHA-256), so a
+                                changed or removed row breaks every hash after it. Values masked by the response
+                                shield are stored only as SHA-256 digests.
+                            </p>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Starter tool bundles (noupdate: edit them freely). Models are soft-checked at run time: a bundle whose
+         models are not installed keeps only its built-in tools and shows as not available. -->
+    <data noupdate="1">
+        <record id="mcp_bundle_finance" model="mn.mcp.bundle">
+            <field name="name">Finance</field>
+            <field name="code">finance</field>
+            <field name="sequence">10</field>
+            <field name="tags">finance, accounting, invoices, payments, receivables, payables</field>
+            <field name="model_names">account.move, account.move.line, account.payment</field>
+            <field name="description">Invoices, bills, payments and receivables: read, group, explain, follow up.</field>
+            <field name="tool_names">odoo_search odoo_search_count odoo_read odoo_search_read odoo_read_group odoo_name_search odoo_fields_get odoo_describe_model odoo_glossary odoo_list_metrics odoo_user_context odoo_print_report odoo_message_post odoo_activity_schedule</field>
+        </record>
+        <record id="mcp_bundle_sales" model="mn.mcp.bundle">
+            <field name="name">Sales</field>
+            <field name="code">sales</field>
+            <field name="sequence">20</field>
+            <field name="tags">sales, quotations, orders, customers, pipeline</field>
+            <field name="model_names">sale.order, sale.order.line, crm.lead</field>
+            <field name="description">Quotations, sales orders, customers and the pipeline.</field>
+            <field name="tool_names">odoo_search odoo_search_count odoo_read odoo_search_read odoo_read_group odoo_name_search odoo_fields_get odoo_describe_model odoo_glossary odoo_list_metrics odoo_user_context odoo_create odoo_write odoo_message_post odoo_activity_schedule odoo_send_email odoo_print_report</field>
+        </record>
+        <record id="mcp_bundle_inventory" model="mn.mcp.bundle">
+            <field name="name">Inventory</field>
+            <field name="code">inventory</field>
+            <field name="sequence">30</field>
+            <field name="tags">inventory, stock, warehouse, products, reorder</field>
+            <field name="model_names">stock.quant, stock.picking, stock.move, stock.warehouse.orderpoint, product.product</field>
+            <field name="description">Stock on hand, transfers, products and reordering rules.</field>
+            <field name="tool_names">odoo_search odoo_search_count odoo_read odoo_search_read odoo_read_group odoo_name_search odoo_fields_get odoo_describe_model odoo_glossary odoo_list_metrics odoo_user_context odoo_write odoo_activity_schedule</field>
+        </record>
+        <record id="mcp_bundle_hr" model="mn.mcp.bundle">
+            <field name="name">HR</field>
+            <field name="code">hr</field>
+            <field name="sequence">40</field>
+            <field name="tags">hr, employees, departments, people</field>
+            <field name="model_names">hr.employee, hr.department</field>
+            <field name="description">Employees and departments, read only.</field>
+            <field name="tool_names">odoo_search odoo_search_count odoo_read odoo_search_read odoo_read_group odoo_name_search odoo_fields_get odoo_describe_model odoo_glossary odoo_list_metrics odoo_user_context</field>
+        </record>
+        <record id="mcp_bundle_admin" model="mn.mcp.bundle">
+            <field name="name">Admin</field>
+            <field name="code">admin</field>
+            <field name="sequence">50</field>
+            <field name="tags">admin, configuration, schema, menus, actions</field>
+            <field name="description">Schema, views, menus, server actions and generic record changes, for administrators.</field>
+            <field name="tool_names">odoo_search odoo_search_count odoo_read odoo_search_read odoo_read_group odoo_name_search odoo_fields_get odoo_list_models odoo_get_view odoo_menu_tree odoo_user_context odoo_describe_model odoo_create odoo_create_many odoo_write odoo_copy odoo_find_or_create odoo_unlink odoo_run_server_action odoo_execute odoo_attach_file</field>
+        </record>
+    </data>
+</odoo>

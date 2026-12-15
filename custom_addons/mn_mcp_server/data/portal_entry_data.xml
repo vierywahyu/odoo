@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="portal_entry_mcp_keys" model="portal.entry">
+        <field name="name">My AI connection keys</field>
+        <field name="url">/my/mcp</field>
+        <field name="placeholder_count">mcp_key_count</field>
+        <field name="category">common_category</field>
+        <field name="sequence" eval="60"/>
+    </record>
+</odoo>

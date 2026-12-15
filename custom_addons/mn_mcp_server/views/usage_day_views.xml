@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L5: Usage & Cost cockpit (client action mn_mcp_usage) and the daily rollups. -->
+    <data>
+        <record id="action_mcp_usage" model="ir.actions.client">
+            <field name="name">Usage &amp; Cost</field>
+            <field name="tag">mn_mcp_usage</field>
+        </record>
+
+        <record id="view_mcp_usage_day_list" model="ir.ui.view">
+            <field name="name">mn.mcp.usage.day.list</field>
+            <field name="model">mn.mcp.usage.day</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" create="false" edit="false" delete="false">
+                    <header>
+                        <button name="action_mcp_rebuild" type="object" string="Rebuild from audit log"
+                                display="always" groups="mn_mcp_server.group_mcp_manager"/>
+                    </header>
+                    <field name="day"/>
+                    <field name="api_key_id"/>
+                    <field name="user_id" optional="show"/>
+                    <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                    <field name="tool_name"/>
+                    <field name="client_name" optional="show"/>
+                    <field name="calls" sum="Calls"/>
+                    <field name="errors" sum="Errors"/>
+                    <field name="held" sum="Held" optional="show"/>
+                    <field name="shield_hits" sum="Shield hits" optional="show"/>
+                    <field name="error_rate" widget="percentage" optional="show"/>
+                    <field name="p50_ms" optional="hide"/>
+                    <field name="p95_ms"/>
+                    <field name="max_ms" optional="hide"/>
+                    <field name="bytes_out" sum="Bytes" optional="hide"/>
+                    <field name="est_tokens" sum="Est. tokens"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_usage_day_pivot" model="ir.ui.view">
+            <field name="name">mn.mcp.usage.day.pivot</field>
+            <field name="model">mn.mcp.usage.day</field>
+            <field name="arch" type="xml">
+                <pivot string="Usage">
+                    <field name="tool_name" type="row"/>
+                    <field name="day" interval="week" type="col"/>
+                    <field name="calls" type="measure"/>
+                    <field name="est_tokens" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+        <record id="view_mcp_usage_day_graph" model="ir.ui.view">
+            <field name="name">mn.mcp.usage.day.graph</field>
+            <field name="model">mn.mcp.usage.day</field>
+            <field name="arch" type="xml">
+                <graph string="Usage" type="line">
+                    <field name="day" interval="day"/>
+                    <field name="calls" type="measure"/>
+                </graph>
+            </field>
+        </record>
+        <record id="view_mcp_usage_day_search" model="ir.ui.view">
+            <field name="name">mn.mcp.usage.day.search</field>
+            <field name="model">mn.mcp.usage.day</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="api_key_id"/>
+                    <field name="tool_name"/>
+                    <field name="client_name"/>
+                    <field name="user_id"/>
+                    <filter name="f_errors" string="With errors" domain="[('errors', '>', 0)]"/>
+                    <separator/>
+                    <filter name="f_day" string="Day" date="day"/>
+                    <group>
+                        <filter name="g_key" string="Key" context="{'group_by': 'api_key_id'}"/>
+                        <filter name="g_tool" string="Tool" context="{'group_by': 'tool_name'}"/>
+                        <filter name="g_client" string="Client" context="{'group_by': 'client_name'}"/>
+                        <filter name="g_day" string="Day" context="{'group_by': 'day:day'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        <record id="action_mcp_usage_day" model="ir.actions.act_window">
+            <field name="name">Daily usage</field>
+            <field name="res_model">mn.mcp.usage.day</field>
+            <field name="view_mode">list,pivot,graph</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No usage rolled up yet</p>
+                <p>Every MCP call is rolled up here by day, key, tool and client a few minutes after it happens.
+                   Token figures are estimates.</p>
+            </field>
+        </record>
+    </data>
+</odoo>
