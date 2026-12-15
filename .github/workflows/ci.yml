@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Check Python syntax in custom_addons
+        run: python3 -m compileall -q custom_addons
+
+      - name: Test Docker image build
+        run: docker build --no-cache -t fjm-odoo:ci .

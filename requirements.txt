@@ -1,0 +1,1 @@
+# Add extra Python packages required by custom_addons here, one per line.
