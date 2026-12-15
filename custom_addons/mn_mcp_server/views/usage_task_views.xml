@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L5 beta: Tasks and Events (Settings > MCP Server > Beta). -->
+    <data>
+        <record id="view_mcp_task_list" model="ir.ui.view">
+            <field name="name">mn.mcp.task.list</field>
+            <field name="model">mn.mcp.task</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" create="false" edit="false" delete="false"
+                      decoration-danger="state == 'failed'" decoration-muted="state == 'cancelled'">
+                    <field name="create_date"/>
+                    <field name="name"/>
+                    <field name="tool_name"/>
+                    <field name="api_key_id"/>
+                    <field name="user_id"/>
+                    <field name="via" optional="hide"/>
+                    <field name="progress" widget="progressbar"/>
+                    <field name="status_message"/>
+                    <field name="state" widget="badge" decoration-success="state == 'done'"
+                           decoration-info="state in ('queued', 'running')" decoration-danger="state == 'failed'"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_task_form" model="ir.ui.view">
+            <field name="name">mn.mcp.task.form</field>
+            <field name="model">mn.mcp.task</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form" create="false" edit="false" delete="false">
+                    <header>
+                        <button name="action_mcp_cancel" type="object" string="Cancel task"
+                                invisible="state not in ('queued', 'running')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="queued,running,done"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title"><h1><field name="name"/></h1></div>
+                        <group>
+                            <group string="Call">
+                                <field name="tool_name"/>
+                                <field name="task_uid"/>
+                                <field name="via"/>
+                                <field name="api_key_id"/>
+                                <field name="user_id"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                            <group string="Progress">
+                                <field name="progress" widget="progressbar"/>
+                                <field name="done_items"/>
+                                <field name="total_items"/>
+                                <field name="status_message"/>
+                                <field name="error_msg" invisible="not error_msg"/>
+                                <field name="started_at"/>
+                                <field name="finished_at"/>
+                                <field name="result_attachment_id"/>
+                            </group>
+                        </group>
+                        <field name="args_json" widget="code" options="{'mode': 'javascript'}"/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="view_mcp_task_search" model="ir.ui.view">
+            <field name="name">mn.mcp.task.search</field>
+            <field name="model">mn.mcp.task</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="tool_name"/>
+                    <field name="task_uid"/>
+                    <field name="api_key_id"/>
+                    <filter name="f_open" string="Open" domain="[('state', 'in', ('queued', 'running'))]"/>
+                    <filter name="f_failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                </search>
+            </field>
+        </record>
+        <record id="action_mcp_task" model="ir.actions.act_window">
+            <field name="name">Tasks (beta)</field>
+            <field name="res_model">mn.mcp.task</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No background task yet</p>
+                <p>With the Beta switch on, long bulk calls run here in batches, as the user who asked, with progress
+                   and cancel.</p>
+            </field>
+        </record>
+
+        <record id="view_mcp_event_sub_list" model="ir.ui.view">
+            <field name="name">mn.mcp.event.sub.list</field>
+            <field name="model">mn.mcp.event.sub</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list">
+                    <field name="name"/>
+                    <field name="api_key_id"/>
+                    <field name="model_name"/>
+                    <field name="trigger"/>
+                    <field name="delivery"/>
+                    <field name="pending_count"/>
+                    <field name="last_scan" optional="show"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_event_sub_form" model="ir.ui.view">
+            <field name="name">mn.mcp.event.sub.form</field>
+            <field name="model">mn.mcp.event.sub</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <sheet>
+                        <div class="oe_title"><h1><field name="name" placeholder="e.g. Posted invoices"/></h1></div>
+                        <group>
+                            <group string="Watch">
+                                <field name="api_key_id"/>
+                                <field name="user_id"/>
+                                <field name="model_name" placeholder="account.move"/>
+                                <field name="trigger"/>
+                                <field name="domain" widget="code" options="{'mode': 'python'}"/>
+                                <field name="state_field" invisible="trigger != 'state'" required="trigger == 'state'"/>
+                                <field name="state_value" invisible="trigger != 'state'"/>
+                            </group>
+                            <group string="Deliver">
+                                <field name="delivery"/>
+                                <field name="webhook_url" invisible="delivery != 'webhook'"
+                                       required="delivery == 'webhook'"/>
+                                <field name="last_scan"/>
+                                <field name="pending_count"/>
+                                <field name="active" invisible="1"/>
+                            </group>
+                        </group>
+                        <field name="event_ids" readonly="1">
+                            <list class="o_mcp_list" limit="20">
+                                <field name="at"/>
+                                <field name="kind"/>
+                                <field name="res_id"/>
+                                <field name="value"/>
+                                <field name="delivered"/>
+                                <field name="delivery_status"/>
+                            </list>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="action_mcp_event_sub" model="ir.actions.act_window">
+            <field name="name">Event subscriptions (beta)</field>
+            <field name="res_model">mn.mcp.event.sub</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No subscription yet</p>
+                <p>An agent subscribes with odoo_events_subscribe and reads new events with odoo_events_poll, or
+                   you push them to a webhook.</p>
+            </field>
+        </record>
+
+        <record id="view_mcp_event_list" model="ir.ui.view">
+            <field name="name">mn.mcp.event.list</field>
+            <field name="model">mn.mcp.event</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" create="false" edit="false" delete="false">
+                    <field name="at"/>
+                    <field name="sub_id"/>
+                    <field name="res_model"/>
+                    <field name="res_id"/>
+                    <field name="kind"/>
+                    <field name="value" optional="hide"/>
+                    <field name="delivered"/>
+                    <field name="delivery_status" optional="show"/>
+                </list>
+            </field>
+        </record>
+        <record id="action_mcp_event" model="ir.actions.act_window">
+            <field name="name">Events (beta)</field>
+            <field name="res_model">mn.mcp.event</field>
+            <field name="view_mode">list</field>
+        </record>
+    </data>
+</odoo>

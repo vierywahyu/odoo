@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="cron_mcp_usage_rollup" model="ir.cron">
+            <field name="name">MCP: roll up usage</field>
+            <field name="model_id" ref="model_mn_mcp_usage_day"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_rollup()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="cron_mcp_task_run" model="ir.cron">
+            <field name="name">MCP: run tasks (beta)</field>
+            <field name="model_id" ref="model_mn_mcp_task"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_run()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="cron_mcp_task_cleanup" model="ir.cron">
+            <field name="name">MCP: clean finished tasks (beta)</field>
+            <field name="model_id" ref="model_mn_mcp_task"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_cleanup()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="cron_mcp_event_deliver" model="ir.cron">
+            <field name="name">MCP: scan and deliver events (beta)</field>
+            <field name="model_id" ref="model_mn_mcp_event_sub"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_scan_deliver()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

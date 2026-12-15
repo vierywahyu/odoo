@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mn_mcp_server.Connections">
+        <div class="o_mcp_shell o_mcp_board o_mcp_connections o_action">
+            <header class="o_mcp_board_head">
+                <div class="o_mcp_board_titles">
+                    <div class="o_mcp_kicker"><t t-out="this.board.kicker || ''"/></div>
+                    <McpHeadline t-if="this.board.headline" text="this.board.headline"/>
+                </div>
+                <div class="o_mcp_head_tools">
+                    <button class="o_mcp_btn_ember" t-on-click="() => this.connect()">
+                        <i class="oi" data-icon="link"/> <t t-out="this.labels.connect"/>
+                    </button>
+                    <button class="o_mcp_btn_ghost" t-on-click="() => this.load()" t-att-title="this.labels.refresh">
+                        <i class="oi" data-icon="refresh"/>
+                    </button>
+                </div>
+            </header>
+            <McpRail readings="this.board.readings"/>
+            <div class="o_mcp_grid2">
+                <McpLedger title="this.labels.clients" rows="this.board.clients" cols="this.clientCols"
+                           empty="this.labels.emptyClients"/>
+                <McpLedger title="this.labels.keys" rows="this.board.keys" cols="this.keyCols"
+                           empty="this.labels.emptyKeys" onRow="(row) => this.openRecord('mn.mcp.api_key', row)"/>
+            </div>
+            <div t-if="this.board.sees_all" class="o_mcp_grid2">
+                <McpLedger title="this.labels.oauth" rows="this.board.oauth" cols="this.oauthCols"
+                           empty="this.labels.emptyOauth" onRow="(row) => this.openRecord('mn.mcp.oauth.client', row)"/>
+                <McpLedger title="this.labels.idps" rows="this.board.idps" cols="this.idpCols"
+                           empty="this.labels.emptyIdp" onRow="(row) => this.openRecord('mn.mcp.idp', row)"/>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,90 @@
+// Usage & Cost (lane L5). Board basics live in home/home.scss (.o_mcp_board); colours only through the tokens.
+.o_mcp_board {
+    .o_mcp_usage_tools { display: flex; gap: 8px; align-items: center; }
+    .o_mcp_seg {
+        display: inline-flex;
+        border: 1px solid var(--mcp-line);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .o_mcp_seg_btn {
+        background: transparent;
+        color: var(--mcp-muted);
+        border: 0;
+        border-inline-start: 1px solid var(--mcp-line);
+        padding: 6px 12px;
+        white-space: nowrap;
+        font-family: $o-mcp-mono;
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        &:first-child { border-inline-start: 0; }
+        &:hover { color: var(--mcp-text); }
+        &.o_mcp_seg_on { color: var(--mcp-ink, var(--mcp-canvas)); background: var(--mcp-ember); }
+    }
+    .o_mcp_usage_filters {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: -6px 0 16px;
+        font-size: 12px;
+    }
+    .o_mcp_filter_chip {
+        background: transparent;
+        color: var(--mcp-text);
+        border-color: var(--mcp-ember);
+        cursor: pointer;
+    }
+    .o_mcp_usage_note { font-size: 11px; margin: 8px 0 0; }
+    .o_mcp_grid3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 22px;
+    }
+    .o_mcp_gauge_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 14px;
+    }
+    .o_mcp_gauge {
+        text-align: start;
+        background: var(--mcp-surface);
+        border: 1px solid var(--mcp-line);
+        border-radius: $o-mcp-radius;
+        padding: 14px 16px;
+        color: var(--mcp-text);
+        &:hover { border-color: var(--mcp-ember); }
+    }
+    .o_mcp_gauge_head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .o_mcp_gauge_name { font-weight: 600; }
+    .o_mcp_gauge_fig { font-family: $o-mcp-mono; font-variant-numeric: tabular-nums; }
+    .o_mcp_gauge_track {
+        position: relative;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--mcp-raised);
+        overflow: visible;
+    }
+    .o_mcp_gauge_fill {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-radius: 999px;
+        background: var(--mcp-good);
+        transition: width 0.6s ease;
+    }
+    .o_mcp_gauge_mark {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        width: 2px;
+        background: var(--mcp-muted);
+    }
+    .o_mcp_gauge.o_mcp_gauge_warn .o_mcp_gauge_fill { background: var(--mcp-warn); }
+    .o_mcp_gauge.o_mcp_gauge_block .o_mcp_gauge_fill { background: var(--mcp-bad); }
+    .o_mcp_gauge.o_mcp_gauge_warn { border-color: var(--mcp-warn); }
+    .o_mcp_gauge.o_mcp_gauge_block { border-color: var(--mcp-bad); }
+    .o_mcp_gauge_meta { font-size: 11px; margin-top: 8px; }
+    @media (prefers-reduced-motion: reduce) {
+        .o_mcp_gauge_fill { transition: none; }
+    }
+}

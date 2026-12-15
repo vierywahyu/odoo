@@ -1,0 +1,154 @@
+// Relay Ember cockpits (Approvals, Security, Connections) and the Home lane strip. Board basics: home/home.scss;
+// gauges / segments / grid3: cockpits/usage.scss. Colours only through the custom properties of core/_tokens.scss.
+.o_mcp_board {
+    .o_mcp_head_tools { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .o_mcp_chip_hint { font-family: $o-mcp-mono; font-size: 11px; }
+
+    // buttons
+    .o_mcp_btn_ember, .o_mcp_btn_line, .o_mcp_btn_link {
+        border-radius: 10px;
+        padding: 6px 14px;
+        font-weight: 600;
+        font-size: 13px;
+        white-space: nowrap;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        &:disabled { opacity: 0.5; }
+    }
+    .o_mcp_btn_ember {
+        background: var(--mcp-ember);
+        color: var(--mcp-canvas);
+        border: 1px solid var(--mcp-ember);
+        &:hover { filter: brightness(1.08); }
+    }
+    .o_mcp_btn_line {
+        background: transparent;
+        color: var(--mcp-text);
+        border: 1px solid var(--mcp-line);
+        &:hover { border-color: var(--mcp-bad); color: var(--mcp-bad); }
+    }
+    .o_mcp_btn_link {
+        background: transparent;
+        border: 0;
+        color: var(--mcp-muted);
+        &:hover { color: var(--mcp-ember); }
+    }
+    .o_mcp_small { font-size: 12px; }
+
+    // queue + side column
+    .o_mcp_split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+        gap: 22px;
+        margin-bottom: 22px;
+    }
+    @media (max-width: 1100px) {
+        .o_mcp_split { grid-template-columns: minmax(0, 1fr); }
+    }
+    .o_mcp_queue { display: flex; flex-direction: column; gap: 12px; }
+    .o_mcp_card {
+        background: var(--mcp-surface);
+        border: 1px solid var(--mcp-line);
+        border-inline-start: 3px solid var(--mcp-ember);
+        border-radius: $o-mcp-radius;
+        padding: 14px 18px;
+        &.o_mcp_tone_warn { border-inline-start-color: var(--mcp-warn); }
+        &.o_mcp_tone_bad { border-inline-start-color: var(--mcp-bad); }
+    }
+    .o_mcp_card_head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .o_mcp_card_ref { font-family: $o-mcp-mono; font-weight: 600; color: var(--mcp-ember); }
+    .o_mcp_card_summary { font-size: 15px; margin: 8px 0 10px; line-height: 1.45; }
+    .o_mcp_card_meta {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 4px 14px;
+        font-size: 12px;
+        margin: 0 0 12px;
+        dt { color: var(--mcp-muted); font-weight: 500; }
+        dd { margin: 0; }
+        code { color: var(--mcp-text); background: var(--mcp-raised); padding: 0 6px; border-radius: 4px; }
+    }
+    .o_mcp_card_actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .o_mcp_pill {
+        font-size: 11px;
+        font-family: $o-mcp-mono;
+        border-radius: 999px;
+        padding: 2px 10px;
+        border: 1px solid var(--mcp-line);
+        color: var(--mcp-muted);
+        white-space: nowrap;
+        &.o_mcp_pill_warn { color: var(--mcp-warn); border-color: var(--mcp-warn); }
+        &.o_mcp_pill_bad { color: var(--mcp-bad); border-color: var(--mcp-bad); }
+    }
+    .o_mcp_side { display: flex; flex-direction: column; }
+    .o_mcp_chart_sm { height: 200px; }
+
+    // chains
+    .o_mcp_chains { margin-bottom: 22px; }
+    .o_mcp_chain_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+    }
+    .o_mcp_chain {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: var(--mcp-surface);
+        border: 1px solid var(--mcp-line);
+        border-radius: $o-mcp-radius;
+        padding: 14px 16px;
+        .oi { font-size: 24px; }
+        &.o_mcp_chain_ok { border-color: var(--mcp-good); .oi { color: var(--mcp-good); } }
+        &.o_mcp_chain_bad { border-color: var(--mcp-bad); .oi { color: var(--mcp-bad); } }
+    }
+    .o_mcp_chain_name { font-weight: 600; }
+    .o_mcp_chain_note { font-size: 12px; color: var(--mcp-muted); font-family: $o-mcp-mono; }
+
+    // Home: one card per lane, linking into its cockpit
+    .o_mcp_lanes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+    .o_mcp_lane {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        text-align: start;
+        background: var(--mcp-surface);
+        color: var(--mcp-text);
+        border: 1px solid var(--mcp-line);
+        border-top: 2px solid var(--mcp-ember);
+        border-radius: $o-mcp-radius;
+        padding: 14px 16px;
+        &.o_mcp_tone_good { border-top-color: var(--mcp-good); }
+        &.o_mcp_tone_warn { border-top-color: var(--mcp-warn); }
+        &.o_mcp_tone_bad { border-top-color: var(--mcp-bad); }
+        &:hover { background: var(--mcp-raised); }
+    }
+    .o_mcp_lane_title {
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--mcp-muted);
+        font-weight: 700;
+        .oi { color: var(--mcp-ember); }
+    }
+    .o_mcp_lane_value { font-family: $o-mcp-mono; font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 600; }
+    .o_mcp_tone_bad .o_mcp_lane_value { color: var(--mcp-bad); }
+    .o_mcp_tone_warn .o_mcp_lane_value { color: var(--mcp-warn); }
+    .o_mcp_lane_label { font-size: 12px; color: var(--mcp-muted); }
+    .o_mcp_gauge_list { display: flex; flex-direction: column; gap: 10px; }
+}
+
+// Arabic letters join: tracking (letter-spacing) breaks the joins, so RTL drops it everywhere in the app's screens
+body.o_rtl {
+    --mcp-mono: #{$o-mcp-mono-rtl};
+    .o_mcp_board, .o_mcp_board *, .o_mcp_form *, .o_mcp_list * {
+        letter-spacing: 0 !important;
+    }
+}

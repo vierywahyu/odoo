@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Integrate (wave L6 glass): the three new cockpit client actions, and THE menu tree of the app. Every menu
+         xmlid of the foundation and the lanes is kept (19 ids too); this file, loaded last, sets its final name,
+         parent, sequence and groups. Menu security is per leaf: every leaf carries its groups. -->
+    <data>
+        <record id="action_mcp_approvals_cockpit" model="ir.actions.client">
+            <field name="name">Approvals</field>
+            <field name="tag">mn_mcp_approvals</field>
+        </record>
+        <record id="action_mcp_security_cockpit" model="ir.actions.client">
+            <field name="name">Security</field>
+            <field name="tag">mn_mcp_security</field>
+        </record>
+        <record id="action_mcp_connections_cockpit" model="ir.actions.client">
+            <field name="name">Connections</field>
+            <field name="tag">mn_mcp_connections</field>
+        </record>
+
+        <menuitem id="menu_mcp_home" name="Home" parent="menu_root" sequence="1"
+                  action="action_mcp_home"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_cockpits" name="Cockpits" parent="menu_root" sequence="3"/>
+        <menuitem id="menu_dashboard" name="Live Monitor" parent="menu_mcp_cockpits" sequence="10"
+                  action="action_dashboard"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_usage_cockpit" name="Usage &amp; Cost" parent="menu_mcp_cockpits" sequence="20"
+                  action="action_mcp_usage"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_approvals_cockpit" name="Approvals" parent="menu_mcp_cockpits" sequence="30"
+                  action="action_mcp_approvals_cockpit"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_security_cockpit" name="Security" parent="menu_mcp_cockpits" sequence="40"
+                  action="action_mcp_security_cockpit"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_connections_cockpit" name="Connections" parent="menu_mcp_cockpits" sequence="50"
+                  action="action_mcp_connections_cockpit"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_connections" name="Keys &amp; Access" parent="menu_root" sequence="10"/>
+        <menuitem id="menu_keys" name="API Keys" parent="menu_mcp_connections" sequence="10"
+                  action="action_api_key"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_oauth_clients" name="OAuth Clients" parent="menu_mcp_connections" sequence="20"
+                  action="action_mcp_oauth_client"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_oauth_tokens" name="OAuth Tokens" parent="menu_mcp_connections" sequence="30"
+                  action="action_mcp_oauth_token"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_idp" name="Identity Providers" parent="menu_mcp_connections" sequence="40"
+                  action="action_mcp_idp"
+                  groups="group_mcp_manager"/>
+        <menuitem id="menu_mcp_bundle" name="Tool Bundles" parent="menu_mcp_connections" sequence="50"
+                  action="action_mcp_bundle"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_governance" name="Governance" parent="menu_root" sequence="15"/>
+        <menuitem id="menu_mcp_approval_rule" name="Approval Rules" parent="menu_mcp_governance" sequence="10"
+                  action="action_mcp_approval_rule"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_approval_request" name="Approval Requests" parent="menu_mcp_governance" sequence="20"
+                  action="action_mcp_approval_request"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_journal" name="Change Journal" parent="menu_mcp_governance" sequence="30"
+                  action="action_mcp_journal"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_session" name="Sessions" parent="menu_mcp_governance" sequence="40"
+                  action="action_mcp_session"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_security" name="Security" parent="menu_root" sequence="20"/>
+        <menuitem id="menu_audit" name="Audit Log" parent="menu_mcp_security" sequence="5"
+                  action="action_audit"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_shield_rules" name="Shield Rules" parent="menu_mcp_security" sequence="10"
+                  action="action_mcp_shield_rule"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_shield_profiles" name="Shield Profiles" parent="menu_mcp_security" sequence="20"
+                  action="action_mcp_shield_profile"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_shield_hits" name="Shield Hits" parent="menu_mcp_security" sequence="30"
+                  action="action_mcp_shield_hit"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_export_targets" name="Audit Export" parent="menu_mcp_security" sequence="40"
+                  action="action_mcp_export_target"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_verify_chain" name="Verify Audit Chain" parent="menu_mcp_security" sequence="50"
+                  action="action_mcp_verify_chain"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_evidence" name="Evidence Packs" parent="menu_mcp_security" sequence="60"
+                  action="action_mcp_evidence"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_webhooks" name="Security Webhooks" parent="menu_mcp_security" sequence="70"
+                  action="action_webhook"
+                  groups="group_mcp_manager"/>
+        <menuitem id="menu_semantic" name="Semantic" parent="menu_root" sequence="25"/>
+        <menuitem id="menu_glossary" name="Business Glossary" parent="menu_semantic" sequence="10"
+                  action="action_mcp_glossary"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_metrics" name="Business Metrics" parent="menu_semantic" sequence="20"
+                  action="action_mcp_metric"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_model_hints" name="Model Hints" parent="menu_semantic" sequence="30"
+                  action="action_mcp_model_hint"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_skill" name="Skills" parent="menu_semantic" sequence="40"
+                  action="action_mcp_skill"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_custom_tools" name="Custom Tools" parent="menu_semantic" sequence="50"
+                  action="action_mcp_tool"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_prompts" name="Prompts Library" parent="menu_semantic" sequence="60"
+                  action="action_prompt"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_exposed_tools" name="Exposed Tools" parent="menu_semantic" sequence="70"
+                  action="action_mcp_tool_choice"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_usage" name="Usage" parent="menu_root" sequence="30"/>
+        <menuitem id="menu_mcp_usage_day" name="Daily Usage" parent="menu_mcp_usage" sequence="10"
+                  action="action_mcp_usage_day"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_budget" name="Budgets" parent="menu_mcp_usage" sequence="20"
+                  action="action_mcp_budget"
+                  groups="group_mcp_approver,group_mcp_auditor,group_mcp_manager"/>
+        <menuitem id="menu_mcp_task" name="Tasks (beta)" parent="menu_mcp_usage" sequence="30"
+                  action="action_mcp_task"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_event_sub" name="Event Subscriptions (beta)" parent="menu_mcp_usage" sequence="40"
+                  action="action_mcp_event_sub"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_event" name="Events (beta)" parent="menu_mcp_usage" sequence="50"
+                  action="action_mcp_event"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_tools" name="Tools" parent="menu_root" sequence="40"/>
+        <menuitem id="menu_playground" name="Playground" parent="menu_mcp_tools" sequence="10"
+                  action="action_mcp_playground"
+                  groups="group_mcp_manager"/>
+        <menuitem id="menu_mcp_connect_wizard" name="Connect an AI Client" parent="menu_mcp_tools" sequence="20"
+                  action="action_mcp_connect_wizard"
+                  groups="group_mcp_user"/>
+        <menuitem id="menu_settings" name="Settings" parent="menu_root" sequence="90"
+                  action="action_mcp_settings"
+                  groups="group_mcp_manager"/>
+    </data>
+</odoo>

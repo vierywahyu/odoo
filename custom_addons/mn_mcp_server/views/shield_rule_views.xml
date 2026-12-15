@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L2 (shield): response-shield rules, profiles and hits; shield profile on the key form; hits and
+         "Verify chain" on the audit log. -->
+    <data>
+        <!-- rules -->
+        <record id="view_mcp_shield_rule_list" model="ir.ui.view">
+            <field name="name">mn.mcp.shield.rule.list</field>
+            <field name="model">mn.mcp.shield.rule</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" decoration-muted="not active">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="kind" widget="badge" decoration-warning="kind == 'injection'"
+                           decoration-info="kind == 'pii'"/>
+                    <field name="pattern_key" invisible="kind != 'pii'"/>
+                    <field name="threshold" invisible="kind != 'injection'"/>
+                    <field name="field_names" optional="show"/>
+                    <field name="action"/>
+                    <field name="scope"/>
+                    <field name="exempt_group_ids" widget="many2many_tags" optional="show"/>
+                    <field name="hit_count"/>
+                    <field name="active" column_invisible="True"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_shield_rule_form" model="ir.ui.view">
+            <field name="name">mn.mcp.shield.rule.form</field>
+            <field name="model">mn.mcp.shield.rule</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_mcp_open_hits" type="object" class="oe_stat_button">
+                                <field name="hit_count" widget="statinfo" string="Hits"/>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_title"><h1><field name="name" placeholder="e.g. Bank account numbers"/></h1></div>
+                        <group>
+                            <group string="What to look for">
+                                <field name="kind" widget="radio"/>
+                                <field name="pattern_key" invisible="kind != 'pii'" required="kind == 'pii'"/>
+                                <field name="regex" invisible="kind != 'pii' or pattern_key != 'custom'"
+                                       required="kind == 'pii' and pattern_key == 'custom'" class="o_mcp_mono"/>
+                                <field name="threshold" invisible="kind != 'injection'"/>
+                                <field name="field_names" placeholder="every value"
+                                       required="kind == 'pii' and pattern_key == 'field'"/>
+                            </group>
+                            <group string="What to do">
+                                <field name="action"/>
+                                <field name="scope" widget="radio"/>
+                                <field name="profile_ids" widget="many2many_tags" invisible="scope != 'profiles'"/>
+                                <field name="api_key_ids" widget="many2many_tags" invisible="scope != 'keys'"/>
+                                <field name="exempt_group_ids" widget="many2many_tags"/>
+                                <field name="sequence"/>
+                                <field name="active" invisible="1"/>
+                            </group>
+                        </group>
+                        <div class="text-muted">
+                            Personal data: mask keeps the last four characters, drop removes the value, flag only logs
+                            it, block withholds the whole answer. Prompt injection: wrap encloses the text as untrusted
+                            data, strip removes the suspicious sentences, block withholds the answer. Every hit is
+                            logged with the SHA-256 of the value, never the value.
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="view_mcp_shield_rule_search" model="ir.ui.view">
+            <field name="name">mn.mcp.shield.rule.search</field>
+            <field name="model">mn.mcp.shield.rule</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <filter name="f_pii" string="Personal data" domain="[('kind', '=', 'pii')]"/>
+                    <filter name="f_injection" string="Prompt injection" domain="[('kind', '=', 'injection')]"/>
+                    <separator/>
+                    <filter name="f_archived" string="Archived" domain="[('active', '=', False)]"/>
+                    <filter name="g_kind" string="Kind" context="{'group_by': 'kind'}"/>
+                </search>
+            </field>
+        </record>
+        <record id="action_mcp_shield_rule" model="ir.actions.act_window">
+            <field name="name">Shield Rules</field>
+            <field name="res_model">mn.mcp.shield.rule</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No shield rule yet</p>
+                <p>Rules mask personal data and wrap hidden instructions before an AI reads a response.</p>
+            </field>
+        </record>
+
+        <!-- profiles -->
+        <record id="view_mcp_shield_profile_list" model="ir.ui.view">
+            <field name="name">mn.mcp.shield.profile.list</field>
+            <field name="model">mn.mcp.shield.profile</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="include_global"/>
+                    <field name="rule_ids" widget="many2many_tags"/>
+                    <field name="key_count"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_shield_profile_form" model="ir.ui.view">
+            <field name="name">mn.mcp.shield.profile.form</field>
+            <field name="model">mn.mcp.shield.profile</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <sheet>
+                        <div class="oe_title"><h1><field name="name" placeholder="e.g. Finance agents"/></h1></div>
+                        <group>
+                            <group>
+                                <field name="include_global"/>
+                                <field name="sequence"/>
+                            </group>
+                            <group>
+                                <field name="description" nolabel="1" colspan="2" placeholder="Who gets this profile"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Rules" name="rules">
+                                <field name="rule_ids" domain="[('scope', '=', 'profiles')]">
+                                    <list class="o_mcp_list">
+                                        <field name="name"/>
+                                        <field name="kind"/>
+                                        <field name="pattern_key"/>
+                                        <field name="action"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="API keys" name="keys">
+                                <field name="api_key_ids">
+                                    <list class="o_mcp_list">
+                                        <field name="name"/>
+                                        <field name="user_id"/>
+                                        <field name="state"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="action_mcp_shield_profile" model="ir.actions.act_window">
+            <field name="name">Shield Profiles</field>
+            <field name="res_model">mn.mcp.shield.profile</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- hits -->
+        <record id="view_mcp_shield_hit_list" model="ir.ui.view">
+            <field name="name">mn.mcp.shield.hit.list</field>
+            <field name="model">mn.mcp.shield.hit</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" create="false" edit="false" delete="false"
+                      decoration-danger="action == 'block'" decoration-warning="kind == 'injection'">
+                    <field name="create_date"/>
+                    <field name="rule_id"/>
+                    <field name="kind" widget="badge"/>
+                    <field name="action"/>
+                    <field name="api_key_id"/>
+                    <field name="surface"/>
+                    <field name="path"/>
+                    <field name="score" optional="show"/>
+                    <field name="audit_id" optional="show"/>
+                    <field name="sha256" optional="hide" class="o_mcp_mono"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_shield_hit_form" model="ir.ui.view">
+            <field name="name">mn.mcp.shield.hit.form</field>
+            <field name="model">mn.mcp.shield.hit</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form" create="false" edit="false" delete="false">
+                    <sheet>
+                        <group>
+                            <group string="Finding">
+                                <field name="rule_id"/>
+                                <field name="kind"/>
+                                <field name="action"/>
+                                <field name="path"/>
+                                <field name="score" invisible="kind != 'injection'"/>
+                                <field name="signals" invisible="kind != 'injection'"/>
+                                <field name="sha256" class="o_mcp_mono"/>
+                            </group>
+                            <group string="Call">
+                                <field name="create_date"/>
+                                <field name="api_key_id"/>
+                                <field name="user_id"/>
+                                <field name="surface"/>
+                                <field name="audit_id"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="view_mcp_shield_hit_search" model="ir.ui.view">
+            <field name="name">mn.mcp.shield.hit.search</field>
+            <field name="model">mn.mcp.shield.hit</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="rule_id"/>
+                    <field name="api_key_id"/>
+                    <field name="surface"/>
+                    <field name="sha256"/>
+                    <filter name="f_pii" string="Personal data" domain="[('kind', '=', 'pii')]"/>
+                    <filter name="f_injection" string="Prompt injection" domain="[('kind', '=', 'injection')]"/>
+                    <filter name="f_block" string="Blocked" domain="[('action', '=', 'block')]"/>
+                    <separator/>
+                    <filter name="g_rule" string="Rule" context="{'group_by': 'rule_id'}"/>
+                    <filter name="g_key" string="Key" context="{'group_by': 'api_key_id'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'create_date:day'}"/>
+                </search>
+            </field>
+        </record>
+        <record id="action_mcp_shield_hit" model="ir.actions.act_window">
+            <field name="name">Shield Hits</field>
+            <field name="res_model">mn.mcp.shield.hit</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Nothing shielded yet</p>
+                <p>Each masked value or wrapped instruction is listed here with its SHA-256, never the value.</p>
+            </field>
+        </record>
+
+        <!-- key form: shield profile -->
+        <record id="view_mcp_api_key_form_shield" model="ir.ui.view">
+            <field name="name">mn.mcp.api_key.form.shield</field>
+            <field name="model">mn.mcp.api_key</field>
+            <field name="inherit_id" ref="view_api_key_form"/>
+            <field name="arch" type="xml">
+                <field name="expiry_date" position="before">
+                    <field name="shield_profile_id" placeholder="Global rules"
+                           groups="mn_mcp_server.group_mcp_manager,mn_mcp_server.group_mcp_auditor"/>
+                </field>
+            </field>
+        </record>
+
+        <!-- audit log: hits on the form, "Verify chain" on the list -->
+        <record id="view_mcp_audit_form_shield" model="ir.ui.view">
+            <field name="name">mn.mcp.audit.form.shield</field>
+            <field name="model">mn.mcp.audit</field>
+            <field name="inherit_id" ref="view_audit_form"/>
+            <field name="arch" type="xml">
+                <sheet position="inside">
+                    <group string="Response shield" groups="mn_mcp_server.group_mcp_auditor"
+                           invisible="not shield_hit_ids">
+                        <field name="shield_hit_ids" nolabel="1" colspan="2">
+                            <list class="o_mcp_list">
+                                <field name="rule_id"/>
+                                <field name="kind"/>
+                                <field name="action"/>
+                                <field name="path"/>
+                                <field name="sha256" class="o_mcp_mono"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </field>
+        </record>
+        <record id="view_mcp_audit_list_shield" model="ir.ui.view">
+            <field name="name">mn.mcp.audit.list.shield</field>
+            <field name="model">mn.mcp.audit</field>
+            <field name="inherit_id" ref="view_audit_list"/>
+            <field name="arch" type="xml">
+                <field name="create_date" position="before">
+                    <header>
+                        <button name="action_mcp_verify_chain" type="object" string="Verify chain" display="always"
+                                groups="mn_mcp_server.group_mcp_auditor"/>
+                    </header>
+                </field>
+            </field>
+        </record>
+        <record id="action_mcp_verify_chain" model="ir.actions.server">
+            <field name="name">Verify audit chain</field>
+            <field name="model_id" ref="model_mn_mcp_audit"/>
+            <field name="group_ids" eval="[(6, 0, [ref('mn_mcp_server.group_mcp_auditor')])]"/>
+            <field name="state">code</field>
+            <field name="code">action = model.action_mcp_verify_chain()</field>
+        </record>
+    </data>
+</odoo>

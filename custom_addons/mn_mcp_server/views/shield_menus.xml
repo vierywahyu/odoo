@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lane L2 (shield): the Security section (lane L6 may add its Security cockpit under the same parent). -->
+    <data>
+        <menuitem id="menu_mcp_security" name="Security" parent="menu_root" sequence="22"/>
+        <menuitem id="menu_mcp_shield_rules" name="Shield Rules" parent="menu_mcp_security"
+                  action="action_mcp_shield_rule" sequence="10"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_shield_profiles" name="Shield Profiles" parent="menu_mcp_security"
+                  action="action_mcp_shield_profile" sequence="20"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_shield_hits" name="Shield Hits" parent="menu_mcp_security"
+                  action="action_mcp_shield_hit" sequence="30"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_export_targets" name="Audit Export" parent="menu_mcp_security"
+                  action="action_mcp_export_target" sequence="40"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_evidence" name="Evidence Packs" parent="menu_mcp_security"
+                  action="action_mcp_evidence" sequence="50"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_mcp_verify_chain" name="Verify Audit Chain" parent="menu_mcp_security"
+                  action="action_mcp_verify_chain" sequence="60"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+    </data>
+</odoo>

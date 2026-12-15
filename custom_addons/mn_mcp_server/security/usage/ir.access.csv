@@ -1,0 +1,25 @@
+id,name,model_id,group_id/id,operation,domain
+access_mn_mcp_usage_day_user,mn.mcp.usage.day user,mn.mcp.usage.day,mn_mcp_server.group_mcp_user,r,"[('user_id', '=', user.id)]"
+access_mn_mcp_usage_day_approver,mn.mcp.usage.day approver,mn.mcp.usage.day,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_usage_day_auditor,mn.mcp.usage.day auditor,mn.mcp.usage.day,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_usage_day_manager,mn.mcp.usage.day manager,mn.mcp.usage.day,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_usage_day_company,mn.mcp.usage.day: multi-company,mn.mcp.usage.day,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_budget_approver,mn.mcp.budget approver,mn.mcp.budget,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_budget_auditor,mn.mcp.budget auditor,mn.mcp.budget,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_budget_manager,mn.mcp.budget manager,mn.mcp.budget,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_budget_company,mn.mcp.budget: multi-company,mn.mcp.budget,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_task_user,mn.mcp.task user,mn.mcp.task,mn_mcp_server.group_mcp_user,r,"[('user_id', '=', user.id)]"
+access_mn_mcp_task_approver,mn.mcp.task approver,mn.mcp.task,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_task_auditor,mn.mcp.task auditor,mn.mcp.task,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_task_manager,mn.mcp.task manager,mn.mcp.task,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_task_company,mn.mcp.task: multi-company,mn.mcp.task,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_event_sub_user,mn.mcp.event.sub user,mn.mcp.event.sub,mn_mcp_server.group_mcp_user,r,"[('user_id', '=', user.id)]"
+access_mn_mcp_event_sub_approver,mn.mcp.event.sub approver,mn.mcp.event.sub,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_event_sub_auditor,mn.mcp.event.sub auditor,mn.mcp.event.sub,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_event_sub_manager,mn.mcp.event.sub manager,mn.mcp.event.sub,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_event_sub_company,mn.mcp.event.sub: multi-company,mn.mcp.event.sub,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_event_user,mn.mcp.event user,mn.mcp.event,mn_mcp_server.group_mcp_user,r,"[('user_id', '=', user.id)]"
+access_mn_mcp_event_approver,mn.mcp.event approver,mn.mcp.event,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_event_auditor,mn.mcp.event auditor,mn.mcp.event,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_event_manager,mn.mcp.event manager,mn.mcp.event,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_event_company,mn.mcp.event: multi-company,mn.mcp.event,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"

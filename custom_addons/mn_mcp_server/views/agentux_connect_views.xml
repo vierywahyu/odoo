@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_mcp_connect_wizard_form" model="ir.ui.view">
+            <field name="name">mn.mcp.connect.wizard.form</field>
+            <field name="model">mn.mcp.connect.wizard</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <group>
+                        <group>
+                            <field name="auth_mode" widget="radio"/>
+                            <field name="key_id" invisible="auth_mode != 'key'" required="auth_mode == 'key'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="client"/>
+                            <field name="endpoint" widget="CopyClipboardChar" readonly="1"/>
+                            <field name="card_url" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="Steps"/>
+                    <field name="steps" readonly="1" nolabel="1"/>
+                    <separator string="Configuration"/>
+                    <field name="config" widget="CopyClipboardButton" readonly="1" nolabel="1" class="o_mcp_mono"/>
+                    <field name="config_kind" invisible="1"/>
+                    <div class="alert alert-info" role="status" invisible="not test_result">
+                        <field name="test_ok" widget="boolean" readonly="1" nolabel="1"/>
+                        <field name="test_result" readonly="1" nolabel="1"/>
+                    </div>
+                    <footer>
+                        <button name="action_test" type="object" string="Send test call" class="btn-primary"/>
+                        <button string="Close" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_mcp_connect_wizard" model="ir.actions.act_window">
+            <field name="name">Connect an AI client</field>
+            <field name="res_model">mn.mcp.connect.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

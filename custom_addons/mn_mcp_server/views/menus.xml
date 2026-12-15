@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 19.0 menu xmlids are kept (D2). The app opens on Home (mn_mcp_home); every leaf carries its groups (menu
+         security is per leaf). Group xmlids: group_mcp_user / approver / auditor / manager. -->
+    <data>
+        <menuitem id="menu_root" name="MCP Server"
+                  web_icon="mn_mcp_server,static/description/icon.png"
+                  action="action_mcp_home"
+                  groups="group_mcp_user,group_mcp_auditor"
+                  sequence="60"/>
+        <menuitem id="menu_mcp_home" name="Home" parent="menu_root"
+                  action="action_mcp_home" sequence="1"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_dashboard" name="Live Monitor" parent="menu_root"
+                  action="action_dashboard" sequence="5"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+
+        <menuitem id="menu_mcp_connections" name="Connections" parent="menu_root" sequence="10"/>
+        <menuitem id="menu_keys" name="API Keys" parent="menu_mcp_connections"
+                  action="action_api_key" sequence="10"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_oauth_clients" name="OAuth Clients" parent="menu_mcp_connections"
+                  action="action_mcp_oauth_client" sequence="20"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_oauth_tokens" name="OAuth Tokens" parent="menu_mcp_connections"
+                  action="action_mcp_oauth_token" sequence="30"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_webhooks" name="Security Webhooks" parent="menu_mcp_connections"
+                  action="action_webhook" sequence="40"
+                  groups="group_mcp_manager"/>
+
+        <menuitem id="menu_mcp_tools" name="Tools" parent="menu_root" sequence="15"/>
+        <menuitem id="menu_custom_tools" name="Custom Tools" parent="menu_mcp_tools"
+                  action="action_mcp_tool" sequence="10"
+                  groups="group_mcp_manager,group_mcp_auditor"/>
+        <menuitem id="menu_prompts" name="Prompts Library" parent="menu_mcp_tools"
+                  action="action_prompt" sequence="20"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_playground" name="Playground" parent="menu_mcp_tools"
+                  action="action_mcp_playground" sequence="30"
+                  groups="group_mcp_manager"/>
+
+        <menuitem id="menu_semantic" name="Semantic Layer" parent="menu_root" sequence="18"/>
+        <menuitem id="menu_glossary" name="Business Glossary" parent="menu_semantic"
+                  action="action_mcp_glossary" sequence="10"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_metrics" name="Business Metrics" parent="menu_semantic"
+                  action="action_mcp_metric" sequence="20"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_model_hints" name="Model Hints" parent="menu_semantic"
+                  action="action_mcp_model_hint" sequence="30"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_exposed_tools" name="Exposed Tools" parent="menu_semantic"
+                  action="action_mcp_tool_choice" sequence="40"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+
+        <menuitem id="menu_audit" name="Audit Log" parent="menu_root"
+                  action="action_audit" sequence="20"
+                  groups="group_mcp_user,group_mcp_auditor"/>
+        <menuitem id="menu_settings" name="Settings" parent="menu_root"
+                  action="action_mcp_settings" sequence="90"
+                  groups="group_mcp_manager"/>
+    </data>
+</odoo>

@@ -1,0 +1,23 @@
+id,name,model_id,group_id/id,operation,domain
+access_mn_mcp_approval_rule_user,mn.mcp.approval.rule user,mn.mcp.approval.rule,mn_mcp_server.group_mcp_user,r,
+access_mn_mcp_approval_rule_approver,mn.mcp.approval.rule approver,mn.mcp.approval.rule,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_approval_rule_auditor,mn.mcp.approval.rule auditor,mn.mcp.approval.rule,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_approval_rule_manager,mn.mcp.approval.rule manager,mn.mcp.approval.rule,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_approval_rule_company,mn.mcp.approval.rule: multi-company,mn.mcp.approval.rule,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_approval_request_approver,mn.mcp.approval.request approver,mn.mcp.approval.request,mn_mcp_server.group_mcp_approver,cru,
+access_mn_mcp_approval_request_user,mn.mcp.approval.request user,mn.mcp.approval.request,mn_mcp_server.group_mcp_user,r,"[('user_id', '=', user.id)]"
+access_mn_mcp_approval_request_auditor,mn.mcp.approval.request auditor,mn.mcp.approval.request,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_approval_request_manager,mn.mcp.approval.request manager,mn.mcp.approval.request,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_approval_request_company,mn.mcp.approval.request: multi-company,mn.mcp.approval.request,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_session_user,mn.mcp.session user,mn.mcp.session,mn_mcp_server.group_mcp_user,r,"[('user_id', '=', user.id)]"
+access_mn_mcp_session_approver,mn.mcp.session approver,mn.mcp.session,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_session_auditor,mn.mcp.session auditor,mn.mcp.session,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_session_manager,mn.mcp.session manager,mn.mcp.session,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_session_company,mn.mcp.session: multi-company,mn.mcp.session,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_journal_user,mn.mcp.journal user,mn.mcp.journal,mn_mcp_server.group_mcp_user,r,"[('user_id', '=', user.id)]"
+access_mn_mcp_journal_approver,mn.mcp.journal approver,mn.mcp.journal,mn_mcp_server.group_mcp_approver,r,
+access_mn_mcp_journal_auditor,mn.mcp.journal auditor,mn.mcp.journal,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_journal_manager,mn.mcp.journal manager,mn.mcp.journal,mn_mcp_server.group_mcp_manager,crud,
+rule_mn_mcp_journal_company,mn.mcp.journal: multi-company,mn.mcp.journal,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_mn_mcp_chain_head_auditor,mn.mcp.chain.head auditor,mn.mcp.chain.head,mn_mcp_server.group_mcp_auditor,r,
+access_mn_mcp_chain_head_manager,mn.mcp.chain.head manager,mn.mcp.chain.head,mn_mcp_server.group_mcp_manager,crud,

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mn_mcp_server.Usage">
+        <div class="o_mcp_shell o_mcp_board o_mcp_usage o_action">
+            <header class="o_mcp_board_head">
+                <div class="o_mcp_board_titles">
+                    <div class="o_mcp_kicker"><t t-out="this.usage.kicker || ''"/></div>
+                    <McpHeadline t-if="this.usage.headline" text="this.usage.headline"/>
+                </div>
+                <div class="o_mcp_usage_tools">
+                    <div class="o_mcp_seg" role="group">
+                        <t t-foreach="this.periods" t-as="p" t-key="p">
+                            <button t-att-class="'o_mcp_seg_btn' + (this.data.days === p ? ' o_mcp_seg_on' : '')"
+                                    t-on-click="() => this.setDays(p)">
+                                <t t-out="this.daysLabel(p)"/>
+                            </button>
+                        </t>
+                    </div>
+                    <button class="o_mcp_btn_ghost" t-on-click="() => this.openDaily()" t-att-title="this.labels.daily">
+                        <i class="oi" data-icon="table"/>
+                    </button>
+                    <button class="o_mcp_btn_ghost" t-on-click="() => this.load()" t-att-title="this.labels.refresh">
+                        <i class="oi" data-icon="refresh"/>
+                    </button>
+                </div>
+            </header>
+            <div t-if="this.filterChips.length" class="o_mcp_usage_filters">
+                <span class="o_mcp_muted" t-out="this.labels.filtered"/>
+                <t t-foreach="this.filterChips" t-as="chip" t-key="chip.key">
+                    <button class="o_mcp_chip o_mcp_filter_chip" t-on-click="() => this.clearFilter(chip.key)"
+                            t-att-title="this.labels.clear">
+                        <t t-out="this.chipLabel(chip)"/> <span aria-hidden="true">×</span>
+                    </button>
+                </t>
+            </div>
+            <McpRail readings="this.usage.readings"/>
+            <section class="o_mcp_panel">
+                <h2 class="o_mcp_section_title" t-out="this.labels.timeline"/>
+                <div class="o_mcp_chart" t-ref="this.chart"/>
+                <p class="o_mcp_muted o_mcp_usage_note" t-out="this.usage.estimate_note || ''"/>
+            </section>
+            <div class="o_mcp_grid3">
+                <McpLedger title="this.labels.keys" rows="this.usage.keys" cols="this.cols(this.labels.key)"
+                           empty="this.labels.empty" onRow="(row) => this.onRow(row)"/>
+                <McpLedger title="this.labels.tools" rows="this.usage.tools" cols="this.cols(this.labels.tool)"
+                           empty="this.labels.empty" onRow="(row) => this.onRow(row)"/>
+                <McpLedger title="this.labels.clients" rows="this.usage.clients" cols="this.cols(this.labels.client)"
+                           empty="this.labels.empty" onRow="(row) => this.onRow(row)"/>
+            </div>
+            <section class="o_mcp_gauges">
+                <h2 class="o_mcp_section_title" t-out="this.labels.budgets"/>
+                <div t-if="!(this.usage.gauges or []).length" class="o_mcp_muted" t-out="this.labels.noBudget"/>
+                <div t-else="" class="o_mcp_gauge_grid">
+                    <t t-foreach="this.usage.gauges" t-as="g" t-key="g.id">
+                        <button t-att-class="'o_mcp_gauge o_mcp_gauge_' + g.state" t-on-click="() => this.openBudget(g)">
+                            <div class="o_mcp_gauge_head">
+                                <span class="o_mcp_gauge_name" t-out="g.name"/>
+                                <span class="o_mcp_gauge_fig"><t t-out="g.used_label"/> / <t t-out="g.cap_label"/></span>
+                            </div>
+                            <div class="o_mcp_gauge_track">
+                                <span class="o_mcp_gauge_fill" t-att-style="this.gaugeStyle(g)"/>
+                                <span class="o_mcp_gauge_mark" t-att-style="this.warnStyle(g)"/>
+                            </div>
+                            <div class="o_mcp_gauge_meta o_mcp_muted">
+                                <t t-out="this.gaugeMeta(g)"/>
+                            </div>
+                        </button>
+                    </t>
+                </div>
+            </section>
+        </div>
+    </t>
+</templates>

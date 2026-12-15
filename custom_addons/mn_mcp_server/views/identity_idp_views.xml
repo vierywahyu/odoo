@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============================================================ Test assertion wizard -->
+        <record id="view_mcp_idp_test_form" model="ir.ui.view">
+            <field name="name">mn.mcp.idp.test.form</field>
+            <field name="model">mn.mcp.idp.test</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <group>
+                        <field name="idp_id"/>
+                        <field name="client_id" placeholder="optional: the client that presents it"/>
+                        <field name="assertion" placeholder="eyJhbGciOi..."/>
+                    </group>
+                    <div class="text-muted">
+                        Nothing is issued and no user is created. The pasted token is cleared after the test and
+                        never shown in the report.
+                    </div>
+                    <group string="Steps" invisible="not report">
+                        <field name="passed" readonly="1"/>
+                        <field name="report" nolabel="1" colspan="2"/>
+                    </group>
+                    <footer>
+                        <button name="action_run" type="object" string="Run test" class="btn-primary"/>
+                        <button special="cancel" string="Close"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_mcp_idp_test" model="ir.actions.act_window">
+            <field name="name">Test assertion</field>
+            <field name="res_model">mn.mcp.idp.test</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <!-- ============================================================ Identity Providers -->
+        <record id="view_mcp_idp_list" model="ir.ui.view">
+            <field name="name">mn.mcp.idp.list</field>
+            <field name="model">mn.mcp.idp</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" decoration-muted="not active">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="issuer"/>
+                    <field name="user_claim"/>
+                    <field name="jit"/>
+                    <field name="jwks_key_count"/>
+                    <field name="token_count"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mcp_idp_form" model="ir.ui.view">
+            <field name="name">mn.mcp.idp.form</field>
+            <field name="model">mn.mcp.idp</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <header>
+                        <button name="%(action_mcp_idp_test)d" type="action" string="Test assertion"
+                                class="btn-primary" context="{'default_idp_id': id}" invisible="not id"/>
+                        <button name="action_refresh_jwks" type="object" string="Refresh keys"
+                                invisible="not jwks_url"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_tokens" type="object" class="oe_stat_button"
+                                    icon="oi-launch">
+                                <field name="token_count" widget="statinfo" string="Active tokens"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1><field name="name" placeholder="e.g. Acme Okta"/></h1>
+                        </div>
+                        <group>
+                            <group string="Provider">
+                                <field name="issuer" placeholder="https://acme.okta.com"/>
+                                <field name="audience" placeholder="empty = this server (https://host/mn_mcp)"/>
+                                <field name="allowed_client_ids" placeholder="one client_id per line"/>
+                                <field name="max_assertion_lifetime"/>
+                                <field name="active"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                            <group string="Users">
+                                <field name="user_claim"/>
+                                <field name="groups_claim"/>
+                                <field name="jit"/>
+                                <field name="jit_template_user_id" invisible="not jit"/>
+                                <field name="default_scope"/>
+                                <field name="key_template_id"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Group mapping" name="mapping">
+                                <field name="mapping_ids">
+                                    <list class="o_mcp_list" editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="claim_value"/>
+                                        <field name="group_ids" widget="many2many_tags"/>
+                                        <field name="scope"/>
+                                        <field name="key_template_id"/>
+                                    </list>
+                                </field>
+                                <div class="text-muted">
+                                    A line applies when the groups claim holds its value (* = everyone). Groups are
+                                    given to users created just in time; the highest scope of the matching lines
+                                    caps the token. Administrator groups are never granted this way.
+                                </div>
+                            </page>
+                            <page string="Signing keys" name="keys">
+                                <group>
+                                    <field name="jwks_url" placeholder="https://acme.okta.com/oauth2/v1/keys"/>
+                                    <field name="jwks_fetched_at"/>
+                                    <field name="jwks_status"/>
+                                    <field name="jwks_key_count"/>
+                                </group>
+                                <field name="jwks_json" widget="ace" options="{'mode': 'json'}"
+                                       placeholder='{"keys": [ ... ]}'/>
+                                <div class="text-muted">
+                                    Public keys only. Accepted signatures: RS256, PS256, ES256. Keys are fetched
+                                    through External calls (Settings) and refreshed once when an unknown key id
+                                    arrives.
+                                </div>
+                            </page>
+                            <page string="Linked users" name="links">
+                                <field name="link_ids">
+                                    <list class="o_mcp_list" editable="bottom">
+                                        <field name="subject"/>
+                                        <field name="user_id"/>
+                                        <field name="create_date" string="Linked on"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mcp_idp_search" model="ir.ui.view">
+            <field name="name">mn.mcp.idp.search</field>
+            <field name="model">mn.mcp.idp</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="issuer"/>
+                    <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mcp_idp" model="ir.actions.act_window">
+            <field name="name">Identity Providers</field>
+            <field name="res_model">mn.mcp.idp</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Let people connect with their company sign-in</p>
+                <p>
+                    Add the identity provider (Okta, Entra ID, Google, Keycloak...) that issues identity
+                    assertions (ID-JAG) for your AI clients. Odoo checks the signature against the provider's
+                    keys, maps the person to an Odoo user and issues a token: nobody pastes a key.
+                </p>
+            </field>
+        </record>
+
+        <!-- ============================================================ OAuth client: grants -->
+        <record id="view_mcp_oauth_client_form_identity" model="ir.ui.view">
+            <field name="name">mn.mcp.oauth.client.form.identity</field>
+            <field name="model">mn.mcp.oauth.client</field>
+            <field name="inherit_id" ref="view_mcp_oauth_client_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='redirect_uris']/.." position="before">
+                    <group string="Grants" name="grants">
+                        <group>
+                            <field name="allow_authorization_code"/>
+                            <field name="allow_jwt_bearer"/>
+                            <field name="allow_client_credentials"/>
+                            <field name="grant_types" readonly="1"/>
+                        </group>
+                        <group invisible="not allow_client_credentials and not allow_jwt_bearer">
+                            <field name="has_secret"/>
+                            <button name="action_generate_secret" type="object" string="Generate secret"
+                                    groups="mn_mcp_server.group_mcp_manager" colspan="2"
+                                    confirm="A new secret replaces the current one. Continue?"/>
+                            <field name="service_user_id" invisible="not allow_client_credentials"
+                                   required="allow_client_credentials"/>
+                            <field name="cc_scope" invisible="not allow_client_credentials"/>
+                            <field name="key_template_id" invisible="not allow_client_credentials"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="not allow_client_credentials">
+                        Client credentials need a secret (shown once, stored hashed) and a service user: every call
+                        runs as that user. Tokens of headless grants carry no refresh token.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_mcp_oauth_token_list_identity" model="ir.ui.view">
+            <field name="name">mn.mcp.oauth.token.list.identity</field>
+            <field name="model">mn.mcp.oauth.token</field>
+            <field name="inherit_id" ref="view_mcp_oauth_token_list"/>
+            <field name="arch" type="xml">
+                <field name="scope" position="before">
+                    <field name="grant_type" optional="show"/>
+                    <field name="idp_id" optional="show" groups="mn_mcp_server.group_mcp_manager"/>
+                </field>
+            </field>
+        </record>
+
+        <menuitem id="menu_mcp_idp" name="Identity Providers" parent="menu_mcp_connections"
+                  action="action_mcp_idp" sequence="25"
+                  groups="group_mcp_manager"/>
+    </data>
+</odoo>

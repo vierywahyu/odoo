@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_mcp_settings" model="ir.ui.view">
+            <field name="name">res.config.settings.mcp</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="inside">
+                    <app data-string="MCP Server" string="MCP Server" name="mn_mcp_server"
+                         groups="mn_mcp_server.group_mcp_manager">
+                        <block title="Endpoint" name="mcp_endpoint">
+                            <setting id="mcp_on" string="MCP endpoint enabled">
+                                <field name="mcp_enabled"/>
+                            </setting>
+                            <setting id="mcp_pub" string="Public base URL"
+                                     help="HTTPS base URL of this Odoo when it is behind a reverse proxy. The endpoint is this URL + /mn_mcp; the Connect-to-Claude links and the OAuth issuer use it.">
+                                <field name="mcp_public_url" placeholder="https://erp.mycompany.com"/>
+                            </setting>
+                            <setting id="mcp_models" string="Default allowed models"
+                                     help="Models pre-selected when creating a new API key.">
+                                <field name="mcp_default_model_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"
+                                       placeholder="Select models…"/>
+                            </setting>
+                            <setting id="mcp_cap" string="Max records per call">
+                                <field name="mcp_max_records"/>
+                            </setting>
+                            <setting id="mcp_ret" string="Audit retention (days)">
+                                <field name="mcp_audit_retention_days"/>
+                            </setting>
+                        </block>
+                        <block title="Guard rails"
+                               help="Odoo's access rules stop the AI doing what the user may not do. These stop it doing something the user could do but did not mean to.">
+                            <setting id="mcp_confirm" string="Ask before destructive actions"
+                                     help="Deleting, bulk edits and method calls stop until a human confirms. Clients that support elicitation show a prompt; the rest are told to re-call with confirm: true.">
+                                <field name="mcp_confirm_enabled"/>
+                            </setting>
+                            <setting id="mcp_confirm_write" string="Confirm updates over N records"
+                                     invisible="not mcp_confirm_enabled">
+                                <field name="mcp_confirm_write_over"/>
+                            </setting>
+                            <setting id="mcp_confirm_create" string="Confirm bulk create over N records"
+                                     invisible="not mcp_confirm_enabled">
+                                <field name="mcp_confirm_create_over"/>
+                            </setting>
+                            <setting id="mcp_confirm_exec" string="Confirm arbitrary method calls"
+                                     invisible="not mcp_confirm_enabled">
+                                <field name="mcp_confirm_execute"/>
+                            </setting>
+                        </block>
+                        <block title="Self-service keys"
+                               help="Users issue their own scoped keys at /my/mcp instead of sharing one key with every permission.">
+                            <setting id="mcp_self" string="Let users issue their own keys"
+                                     help="Opens /my/mcp for anyone in the MCP User group. They choose a label; everything else comes from this template, so a user can never widen their own key.">
+                                <field name="mcp_self_service"/>
+                            </setting>
+                            <setting id="mcp_self_m" string="Models a self-service key may reach"
+                                     invisible="not mcp_self_service"
+                                     help="Comma-separated model names. '*' means everything that user can already see in Odoo.">
+                                <field name="mcp_self_models"
+                                       placeholder="res.partner,sale.order,account.move"/>
+                            </setting>
+                            <setting id="mcp_self_p" string="Permissions granted"
+                                     invisible="not mcp_self_service">
+                                <div>
+                                    <field name="mcp_self_read"/>
+                                    <label for="mcp_self_read" string="Read"/>
+                                </div>
+                                <div>
+                                    <field name="mcp_self_create"/>
+                                    <label for="mcp_self_create" string="Create"/>
+                                </div>
+                                <div>
+                                    <field name="mcp_self_write"/>
+                                    <label for="mcp_self_write" string="Update"/>
+                                </div>
+                                <div>
+                                    <field name="mcp_self_unlink"/>
+                                    <label for="mcp_self_unlink" string="Delete"/>
+                                </div>
+                            </setting>
+                            <setting id="mcp_self_q" string="Daily quota"
+                                     invisible="not mcp_self_service">
+                                <field name="mcp_self_quota"/>
+                            </setting>
+                            <setting id="mcp_self_r" string="Rate limit (per minute)"
+                                     invisible="not mcp_self_service">
+                                <field name="mcp_self_rate"/>
+                            </setting>
+                            <setting id="mcp_self_k" string="Keys per user"
+                                     invisible="not mcp_self_service">
+                                <field name="mcp_self_max_keys"/>
+                            </setting>
+                        </block>
+                        <block title="External calls" name="mcp_external"
+                               help="Webhooks and other outbound calls go through one gateway. Off: the built-in simulator answers and nothing leaves this server.">
+                            <setting id="mcp_ext" string="External calls">
+                                <field name="mcp_external_calls"/>
+                            </setting>
+                        </block>
+                    </app>
+                </xpath>
+            </field>
+        </record>
+        <record id="action_mcp_settings" model="ir.actions.act_window">
+            <field name="name">MCP Settings</field>
+            <field name="res_model">res.config.settings</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+            <field name="context">{'module': 'mn_mcp_server'}</field>
+        </record>
+    </data>
+</odoo>

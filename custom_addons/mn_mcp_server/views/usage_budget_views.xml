@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_mcp_budget_list" model="ir.ui.view">
+            <field name="name">mn.mcp.budget.list</field>
+            <field name="model">mn.mcp.budget</field>
+            <field name="arch" type="xml">
+                <list class="o_mcp_list" decoration-danger="state == 'block'" decoration-warning="state == 'warn'">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="scope"/>
+                    <field name="api_key_id" optional="show"/>
+                    <field name="user_id" optional="show"/>
+                    <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                    <field name="period"/>
+                    <field name="cap_kind"/>
+                    <field name="cap"/>
+                    <field name="used"/>
+                    <field name="used_pct" widget="progressbar"/>
+                    <field name="action"/>
+                    <field name="state" widget="badge" decoration-success="state == 'ok'"
+                           decoration-warning="state == 'warn'" decoration-danger="state == 'block'"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_mcp_budget_form" model="ir.ui.view">
+            <field name="name">mn.mcp.budget.form</field>
+            <field name="model">mn.mcp.budget</field>
+            <field name="arch" type="xml">
+                <form class="o_mcp_form">
+                    <sheet>
+                        <div class="oe_title"><h1><field name="name" placeholder="e.g. Sales agent, daily calls"/></h1></div>
+                        <group>
+                            <group string="Who counts">
+                                <field name="scope"/>
+                                <field name="api_key_id" invisible="scope != 'key'" required="scope == 'key'"/>
+                                <field name="user_id" invisible="scope != 'user'" required="scope == 'user'"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="active" invisible="1"/>
+                            </group>
+                            <group string="Cap">
+                                <field name="period"/>
+                                <field name="cap_kind"/>
+                                <field name="cap"/>
+                                <field name="warn_pct"/>
+                                <field name="action"/>
+                                <field name="notify_user_ids" widget="many2many_tags"/>
+                            </group>
+                            <group string="This period">
+                                <field name="used"/>
+                                <field name="used_pct" widget="progressbar"/>
+                                <field name="state"/>
+                                <field name="period_key"/>
+                            </group>
+                        </group>
+                        <p class="text-muted">Token caps count estimated tokens (about one token per four
+                            characters, JSON weighted), not your AI provider's bill. Only calls that ran count; a
+                            blocked call is refused with a clear message and does not run.</p>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+        <record id="view_mcp_budget_search" model="ir.ui.view">
+            <field name="name">mn.mcp.budget.search</field>
+            <field name="model">mn.mcp.budget</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="api_key_id"/>
+                    <field name="user_id"/>
+                    <filter name="f_block" string="Blocking" domain="[('action', '=', 'block')]"/>
+                    <filter name="f_archived" string="Archived" domain="[('active', '=', False)]"/>
+                </search>
+            </field>
+        </record>
+        <record id="action_mcp_budget" model="ir.actions.act_window">
+            <field name="name">Budgets</field>
+            <field name="res_model">mn.mcp.budget</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Set a budget</p>
+                <p>Cap calls or estimated tokens per key, user or company, per day or month. A budget warns at the
+                   percentage you choose, then blocks.</p>
+            </field>
+        </record>
+    </data>
+</odoo>

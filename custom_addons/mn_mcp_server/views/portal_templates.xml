@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- /my/mcp: a user issues and revokes their own key (design "Relay Ember", static/src/frontend/frontend.scss).
+         The portal home tile is the portal.entry record "portal_entry_mcp_keys" (data/portal_entry_data.xml). -->
+    <template id="portal_mcp_keys" name="MCP: my keys">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <div class="o_mcp_portal">
+                <div class="o_mcp_kicker">Model Context Protocol</div>
+                <h1 class="o_mcp_portal_title">My AI connection keys</h1>
+                <p class="o_mcp_portal_lead">
+                    A key lets an AI assistant read Odoo <b>as you</b>. It can never see or do more than your own Odoo
+                    account allows.
+                </p>
+
+                <div t-if="error" class="o_mcp_note o_mcp_note_bad"><t t-out="error"/></div>
+                <div t-if="info" class="o_mcp_note o_mcp_note_good"><t t-out="info"/></div>
+
+                <!-- The one and only time this token is ever shown. -->
+                <div t-if="new_token" class="o_mcp_card o_mcp_card_reveal">
+                    <div class="o_mcp_card_title">Copy this now: it is shown once</div>
+                    <p class="o_mcp_muted">Odoo stores only a hash of it. If you lose it, revoke the key and issue another.</p>
+                    <div class="o_mcp_code o_mcp_code_dark"><t t-out="new_token"/></div>
+                    <div class="o_mcp_card_title mt-3">Connector URL</div>
+                    <p class="o_mcp_muted">Paste this into your AI client's "add a custom connector" box.</p>
+                    <div class="o_mcp_code"><t t-out="new_connect_url"/></div>
+                </div>
+
+                <!-- What a key issued here is allowed to do. -->
+                <div class="o_mcp_card">
+                    <div class="o_mcp_card_title">What a key from this page can do</div>
+                    <table class="o_mcp_kv">
+                        <tr>
+                            <td>Models it may touch</td>
+                            <td>
+                                <t t-if="template['allowed_models'] == '*'">Everything you can see</t>
+                                <t t-elif="template['allowed_models']"><t t-out="template['allowed_models']"/></t>
+                                <t t-else="">Nothing yet: ask your administrator</t>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Permissions</td>
+                            <td>
+                                <t t-if="template['perm_read']">Read </t>
+                                <t t-if="template['perm_create']">· Create </t>
+                                <t t-if="template['perm_write']">· Update </t>
+                                <t t-if="template['perm_unlink']">· Delete</t>
+                            </td>
+                        </tr>
+                        <tr><td>Daily limit</td><td><t t-out="template['daily_quota']"/> calls</td></tr>
+                        <tr><td>Keys you may hold</td><td><t t-out="template['max_keys']"/></td></tr>
+                    </table>
+                </div>
+
+                <form t-if="not at_limit" action="/my/mcp/new" method="post" class="o_mcp_card">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="o_mcp_card_title">Issue a new key</div>
+                    <input type="text" name="name" class="form-control mb-2"
+                           placeholder="What is it for? e.g. Claude on my laptop"/>
+                    <button type="submit" class="o_mcp_btn o_mcp_btn_primary o_mcp_btn_inline">Issue key</button>
+                </form>
+                <div t-else="" class="o_mcp_note o_mcp_note_warn">
+                    You are holding the maximum number of active keys. Revoke one to issue another.
+                </div>
+
+                <div class="o_mcp_card">
+                    <div class="o_mcp_card_title">Your keys</div>
+                    <p t-if="not keys" class="o_mcp_muted">You have not issued any yet.</p>
+                    <div t-foreach="keys" t-as="key" class="o_mcp_key_row">
+                        <div>
+                            <div class="o_mcp_key_name"><t t-out="key.name"/></div>
+                            <div class="o_mcp_muted">
+                                <t t-out="key.total_calls"/> calls · <t t-out="key.usage_today"/> today ·
+                                <t t-if="key.last_used">last used <span t-field="key.last_used"/></t>
+                                <t t-else="">never used</t>
+                            </div>
+                        </div>
+                        <div>
+                            <form t-if="key.state == 'active'" t-attf-action="/my/mcp/revoke/#{key.id}" method="post" class="m-0">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="o_mcp_btn o_mcp_btn_danger">Revoke</button>
+                            </form>
+                            <span t-else="" class="o_mcp_muted">Revoked</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
